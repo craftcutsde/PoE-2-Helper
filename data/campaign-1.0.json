@@ -3,7 +3,7 @@
     "game": "Path of Exile 2",
     "patch": "1.0.0 (Release 11.12.2026)",
     "stand": "2026-12-15",
-    "hinweis": "Zonennamen auf Englisch, wie im englischen Client. Gebiets-Level = Monster-Level der Zone. verified=false heißt: nur eine Quelle oder Quellen widersprechen sich.",
+    "hinweis": "Zonennamen auf Englisch, wie im englischen Client. Gebiets-Level = Monster-Level der Zone. verified=false heißt: nur eine Quelle oder Quellen widersprechen sich. areaId = interne Gebiets-ID aus Client.txt (sprachunabhängig). Akt 1-3 und Teile von Akt 4 mit echtem 1.0-Log abgeglichen.",
     "xp_regel": "Volle XP, solange Gebiets-Level innerhalb von 3 + abgerundet(Charakter-Level / 16) um dein Level liegt. Faustregel: Charakter-Level ungefähr gleich Gebiets-Level halten.",
     "quellen": [
       "https://gamertagmythras.com/blog/path-of-exile-2/path-of-exile-2-campaign-walkthrough",
@@ -20,22 +20,183 @@
       "targetLevelAtBoss": "15-17",
       "finalBoss": "Count Geonor (Ogham Manor)",
       "zones": [
-        {"name": "The Riverbank", "areaLevel": 1, "waypoint": false, "steps": ["Bloated Miller töten, weiter zum Lager"]},
-        {"name": "Clearfell", "areaLevel": 2, "waypoint": true, "steps": ["Beira of the Rotten Pack töten", "Hooded One heilen (startet danach Forge-Quest bei Renly)"], "rewards": [{"type": "resistance", "value": "+10% Kälte", "source": "Beira"}]},
-        {"name": "Mud Burrow", "areaLevel": 3, "waypoint": false, "optional": true, "steps": ["Devourer töten (optional, gute XP)"]},
-        {"name": "The Grelwood", "areaLevel": 4, "waypoint": true, "steps": ["Brambleghast töten", "Weiter zur Red Vale"]},
-        {"name": "The Red Vale", "areaLevel": 5, "waypoint": true, "steps": ["Rust King töten, Obelisken aktivieren"]},
-        {"name": "The Grim Tangle", "areaLevel": 6, "waypoint": true, "steps": ["Durchlaufen zum Friedhof"]},
-        {"name": "Cemetery of the Eternals", "areaLevel": 7, "waypoint": true, "steps": ["Lachlann töten"]},
-        {"name": "Mausoleum of the Praetor", "areaLevel": 8, "waypoint": true, "steps": ["Draven töten"]},
-        {"name": "Tomb of the Consort", "areaLevel": 8, "waypoint": true, "steps": ["Asinia töten"]},
-        {"name": "Hunting Grounds", "areaLevel": 10, "waypoint": true, "steps": ["The Crowbell töten"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte (Book of Specialisation)", "source": "Crowbell"}]},
-        {"name": "Freythorn", "areaLevel": 11, "waypoint": true, "steps": ["Ritual-Altäre anzünden, King in the Mists beschwören und töten", "Gembloom Skull rechtsklicken"], "rewards": [{"type": "spirit", "value": "+30 Spirit", "source": "King in the Mists"}]},
-        {"name": "Ogham Farmlands", "areaLevel": 12, "waypoint": true, "steps": ["Una's Lute finden und Una zurückgeben"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte", "source": "Una's Lute"}]},
-        {"name": "Ogham Village", "areaLevel": 13, "waypoint": true, "steps": ["Executioner töten"]},
-        {"name": "The Manor Ramparts", "areaLevel": 14, "waypoint": true, "steps": ["Durchlaufen zum Manor"]},
-        {"name": "Ogham Manor", "areaLevel": 15, "waypoint": true, "steps": ["Candlemass töten", "Count Geonor töten (Akt-Boss)"], "rewards": [{"type": "life", "value": "+20 max. Leben", "source": "Candlemass"}]}
-      ]
+        {
+          "name": "The Riverbank",
+          "areaLevel": 1,
+          "waypoint": false,
+          "steps": [
+            "Bloated Miller töten, weiter zum Lager"
+          ],
+          "areaId": "G1_1"
+        },
+        {
+          "name": "Clearfell",
+          "areaLevel": 2,
+          "waypoint": true,
+          "steps": [
+            "Beira of the Rotten Pack töten",
+            "Hooded One heilen (startet danach Forge-Quest bei Renly)"
+          ],
+          "rewards": [
+            {
+              "type": "resistance",
+              "value": "+10% Kälte",
+              "source": "Beira"
+            }
+          ],
+          "areaId": "G1_2"
+        },
+        {
+          "name": "Mud Burrow",
+          "areaLevel": 3,
+          "waypoint": false,
+          "optional": true,
+          "steps": [
+            "Devourer töten (optional, gute XP)"
+          ],
+          "areaId": "G1_3"
+        },
+        {
+          "name": "The Grelwood",
+          "areaLevel": 4,
+          "waypoint": true,
+          "steps": [
+            "Brambleghast töten",
+            "Weiter zur Red Vale"
+          ],
+          "areaId": "G1_4"
+        },
+        {
+          "name": "The Red Vale",
+          "areaLevel": 5,
+          "waypoint": true,
+          "steps": [
+            "Rust King töten, Obelisken aktivieren"
+          ],
+          "areaId": "G1_5"
+        },
+        {
+          "name": "The Grim Tangle",
+          "areaLevel": 6,
+          "waypoint": true,
+          "steps": [
+            "Durchlaufen zum Friedhof"
+          ],
+          "areaId": "G1_6"
+        },
+        {
+          "name": "Cemetery of the Eternals",
+          "areaLevel": 7,
+          "waypoint": true,
+          "steps": [
+            "Lachlann töten"
+          ],
+          "areaId": "G1_7"
+        },
+        {
+          "name": "Mausoleum of the Praetor",
+          "areaLevel": 8,
+          "waypoint": true,
+          "steps": [
+            "Draven töten"
+          ],
+          "areaId": "G1_8"
+        },
+        {
+          "name": "Tomb of the Consort",
+          "areaLevel": 8,
+          "waypoint": true,
+          "steps": [
+            "Asinia töten"
+          ],
+          "areaId": "G1_9"
+        },
+        {
+          "name": "Hunting Grounds",
+          "areaLevel": 10,
+          "waypoint": true,
+          "steps": [
+            "The Crowbell töten"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte (Book of Specialisation)",
+              "source": "Crowbell"
+            }
+          ],
+          "areaId": "G1_11"
+        },
+        {
+          "name": "Freythorn",
+          "areaLevel": 11,
+          "waypoint": true,
+          "steps": [
+            "Ritual-Altäre anzünden, King in the Mists beschwören und töten",
+            "Gembloom Skull rechtsklicken"
+          ],
+          "rewards": [
+            {
+              "type": "spirit",
+              "value": "+30 Spirit",
+              "source": "King in the Mists"
+            }
+          ],
+          "areaId": "G1_12"
+        },
+        {
+          "name": "Ogham Farmlands",
+          "areaLevel": 12,
+          "waypoint": true,
+          "steps": [
+            "Una's Lute finden und Una zurückgeben"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte",
+              "source": "Una's Lute"
+            }
+          ],
+          "areaId": "G1_13_1"
+        },
+        {
+          "name": "Ogham Village",
+          "areaLevel": 13,
+          "waypoint": true,
+          "steps": [
+            "Executioner töten"
+          ],
+          "areaId": "G1_13_2"
+        },
+        {
+          "name": "The Manor Ramparts",
+          "areaLevel": 14,
+          "waypoint": true,
+          "steps": [
+            "Durchlaufen zum Manor"
+          ],
+          "areaId": "G1_14"
+        },
+        {
+          "name": "Ogham Manor",
+          "areaLevel": 15,
+          "waypoint": true,
+          "steps": [
+            "Candlemass töten",
+            "Count Geonor töten (Akt-Boss)"
+          ],
+          "rewards": [
+            {
+              "type": "life",
+              "value": "+20 max. Leben",
+              "source": "Candlemass"
+            }
+          ],
+          "areaId": "G1_15"
+        }
+      ],
+      "townAreaId": "G1_town"
     },
     {
       "act": 2,
@@ -44,25 +205,198 @@
       "targetLevelAtBoss": "30-32",
       "finalBoss": "Jamanra, the Abomination (Dreadnought)",
       "zones": [
-        {"name": "Vastiri Outskirts", "areaLevel": 16, "waypoint": true, "steps": ["Rathbreaker töten"]},
-        {"name": "Mawdun Quarry", "areaLevel": 17, "waypoint": true, "steps": ["Weiter zur Mine"]},
-        {"name": "Mawdun Mine", "areaLevel": 18, "waypoint": true, "steps": ["Rudja töten"]},
-        {"name": "Traitor's Passage", "areaLevel": 19, "waypoint": true, "steps": ["Balbala töten (Barya für die Sekhemas-Trial)"]},
-        {"name": "The Halani Gates", "areaLevel": 20, "waypoint": true, "steps": ["Jamanra, the Risen King besiegen"]},
-        {"name": "Keth", "areaLevel": 21, "waypoint": true, "steps": ["Kabala, Constrictor Queen töten", "Clan-Relikt mitnehmen"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte", "source": "Kabala"}]},
-        {"name": "Mastodon Badlands", "areaLevel": 21, "waypoint": true, "steps": ["Weiter zu den Bone Pits"]},
-        {"name": "The Bone Pits", "areaLevel": 22, "waypoint": true, "steps": ["Ekbab töten, zweites Clan-Relikt"]},
-        {"name": "Valley of the Titans", "areaLevel": 21, "waypoint": true, "steps": ["Relikt am Altar einsetzen"], "rewards": [{"type": "charm", "value": "+1 Charm-Slot + Wahl: Charm-Ladungen oder Charm-Dauer (wechselbar)", "source": "Titan-Altar"}]},
-        {"name": "The Titan Grotto", "areaLevel": 22, "waypoint": true, "steps": ["Zalmarath töten"]},
-        {"name": "The Lost City", "areaLevel": 22, "waypoint": true, "steps": ["Weiter zu den Buried Shrines"]},
-        {"name": "Buried Shrines", "areaLevel": 23, "waypoint": true, "steps": ["Azarian töten"]},
-        {"name": "Trial of the Sekhemas", "areaLevel": 22, "waypoint": true, "steps": ["Ersten Floor schaffen: Aszendenz wählen"], "rewards": [{"type": "ascendancy", "value": "Aszendenz + 2 Aszendenzpunkte", "source": "Trial of the Sekhemas"}]},
-        {"name": "Deshar", "areaLevel": 28, "waypoint": true, "steps": ["Final Letter an einer Leiche finden, Shambrin geben"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte", "source": "Final Letter"}]},
-        {"name": "Path of Mourning", "areaLevel": 29, "waypoint": true, "steps": ["Durchlaufen"]},
-        {"name": "The Spires of Deshar", "areaLevel": 30, "waypoint": true, "steps": ["Sisters of Garukhan Schrein aktivieren", "Tor Gul töten"], "rewards": [{"type": "resistance", "value": "+10% Blitz", "source": "Garukhan-Schrein"}]},
-        {"name": "The Dreadnought's Wake", "areaLevel": 30, "waypoint": true, "steps": ["Weiter zum Dreadnought"]},
-        {"name": "Dreadnought", "areaLevel": 31, "waypoint": true, "steps": ["Jamanra, the Abomination töten (Akt-Boss)"]}
-      ]
+        {
+          "name": "Vastiri Outskirts",
+          "areaLevel": 16,
+          "waypoint": true,
+          "steps": [
+            "Rathbreaker töten"
+          ],
+          "areaId": "G2_1"
+        },
+        {
+          "name": "Mawdun Quarry",
+          "areaLevel": 17,
+          "waypoint": true,
+          "steps": [
+            "Weiter zur Mine"
+          ],
+          "areaId": "G2_10_1"
+        },
+        {
+          "name": "Mawdun Mine",
+          "areaLevel": 18,
+          "waypoint": true,
+          "steps": [
+            "Rudja töten"
+          ],
+          "areaId": "G2_10_2"
+        },
+        {
+          "name": "Traitor's Passage",
+          "areaLevel": 19,
+          "waypoint": true,
+          "steps": [
+            "Balbala töten (Barya für die Sekhemas-Trial)"
+          ],
+          "areaId": "G2_2"
+        },
+        {
+          "name": "The Halani Gates",
+          "areaLevel": 20,
+          "waypoint": true,
+          "steps": [
+            "Jamanra, the Risen King besiegen"
+          ],
+          "areaId": "G2_3a"
+        },
+        {
+          "name": "Keth",
+          "areaLevel": 21,
+          "waypoint": true,
+          "steps": [
+            "Kabala, Constrictor Queen töten",
+            "Clan-Relikt mitnehmen"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte",
+              "source": "Kabala"
+            }
+          ],
+          "areaId": "G2_4_1"
+        },
+        {
+          "name": "The Lost City",
+          "areaLevel": 22,
+          "waypoint": true,
+          "steps": [
+            "Weiter zu den Buried Shrines"
+          ],
+          "areaId": "G2_4_2"
+        },
+        {
+          "name": "Trial of the Sekhemas",
+          "areaLevel": 22,
+          "waypoint": true,
+          "steps": [
+            "Ersten Floor schaffen: Aszendenz wählen"
+          ],
+          "rewards": [
+            {
+              "type": "ascendancy",
+              "value": "Aszendenz + 2 Aszendenzpunkte",
+              "source": "Trial of the Sekhemas"
+            }
+          ],
+          "areaId": "G2_13"
+        },
+        {
+          "name": "Mastodon Badlands",
+          "areaLevel": 22,
+          "waypoint": true,
+          "steps": [
+            "Weiter zu den Bone Pits"
+          ],
+          "areaId": "G2_5_1"
+        },
+        {
+          "name": "The Bone Pits",
+          "areaLevel": 23,
+          "waypoint": true,
+          "steps": [
+            "Ekbab töten, zweites Clan-Relikt"
+          ],
+          "areaId": "G2_5_2"
+        },
+        {
+          "name": "Valley of the Titans",
+          "areaLevel": 24,
+          "waypoint": true,
+          "steps": [
+            "Relikt am Altar einsetzen"
+          ],
+          "rewards": [
+            {
+              "type": "charm",
+              "value": "+1 Charm-Slot + Wahl: Charm-Ladungen oder Charm-Dauer (wechselbar)",
+              "source": "Titan-Altar"
+            }
+          ],
+          "areaId": "G2_6"
+        },
+        {
+          "name": "The Titan Grotto",
+          "areaLevel": 25,
+          "waypoint": true,
+          "steps": [
+            "Zalmarath töten"
+          ],
+          "areaId": "G2_7"
+        },
+        {
+          "name": "Buried Shrines",
+          "areaLevel": 27,
+          "waypoint": true,
+          "steps": [
+            "Azarian töten"
+          ],
+          "areaId": "G2_4_3"
+        },
+        {
+          "name": "Deshar",
+          "areaLevel": 28,
+          "waypoint": true,
+          "steps": [
+            "Final Letter an einer Leiche finden, Shambrin geben"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte",
+              "source": "Final Letter"
+            }
+          ],
+          "areaId": "G2_8"
+        },
+        {
+          "name": "Path of Mourning",
+          "areaLevel": 29,
+          "waypoint": true,
+          "steps": [
+            "Durchlaufen"
+          ],
+          "areaId": "G2_9_1"
+        },
+        {
+          "name": "The Spires of Deshar",
+          "areaLevel": 30,
+          "waypoint": true,
+          "steps": [
+            "Sisters of Garukhan Schrein aktivieren",
+            "Tor Gul töten"
+          ],
+          "rewards": [
+            {
+              "type": "resistance",
+              "value": "+10% Blitz",
+              "source": "Garukhan-Schrein"
+            }
+          ],
+          "areaId": "G2_9_2"
+        },
+        {
+          "name": "Dreadnought",
+          "areaLevel": 31,
+          "waypoint": true,
+          "steps": [
+            "Jamanra, the Abomination töten (Akt-Boss)"
+          ],
+          "areaId": "G2_12"
+        }
+      ],
+      "townAreaId": "G2_town"
     },
     {
       "act": 3,
@@ -71,24 +405,212 @@
       "targetLevelAtBoss": "44-46",
       "finalBoss": "Doryani (The Black Chambers)",
       "zones": [
-        {"name": "Sandswept Marsh", "areaLevel": 33, "waypoint": true, "steps": ["Rootdredge töten"]},
-        {"name": "Jungle Ruins", "areaLevel": 34, "waypoint": true, "steps": ["Mighty Silverfist töten"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte", "source": "Silverfist"}]},
-        {"name": "Infested Barrens", "areaLevel": 35, "waypoint": true, "steps": ["Weiter zu Venom Crypts und Wetlands"]},
-        {"name": "The Venom Crypts", "areaLevel": 35, "waypoint": true, "steps": ["Venom Vial holen, Servi bringen"], "rewards": [{"type": "choice", "value": "Wahl (permanent): 25% Stun Threshold / 30% Ailment Threshold / 25% Mana-Reg", "source": "Venom Draught"}]},
-        {"name": "Chimeral Wetlands", "areaLevel": 36, "waypoint": true, "steps": ["Xyclucian töten (Schlüssel für Trial of Chaos)"]},
-        {"name": "Jiquani's Machinarium", "areaLevel": 37, "waypoint": true, "steps": ["Blackjaw töten, Flame Core benutzen"], "rewards": [{"type": "resistance", "value": "+10% Feuer", "source": "Blackjaw"}]},
-        {"name": "Jiquani's Sanctum", "areaLevel": 38, "waypoint": true, "steps": ["Zicoatl töten"]},
-        {"name": "The Temple of Chaos", "areaLevel": 38, "waypoint": true, "steps": ["Trial of Chaos machen"], "rewards": [{"type": "ascendancy", "value": "+2 Aszendenzpunkte", "source": "Trial of Chaos"}]},
-        {"name": "The Matlan Waterways", "areaLevel": 39, "waypoint": true, "steps": ["Weiter zum Bog / Drowned City"]},
-        {"name": "The Azak Bog", "areaLevel": 40, "waypoint": true, "steps": ["Ignagduk töten, Skull benutzen"], "rewards": [{"type": "spirit", "value": "+30 Spirit", "source": "Ignagduk"}]},
-        {"name": "The Drowned City", "areaLevel": 40, "waypoint": true, "steps": ["Weiter zu Molten Vault und Apex"]},
-        {"name": "The Molten Vault", "areaLevel": 41, "waypoint": true, "steps": ["Mektul töten, mit Oswald reden (Reforging Bench)"]},
-        {"name": "Apex of Filth", "areaLevel": 41, "waypoint": true, "steps": ["Queen of Filth töten"]},
-        {"name": "Temple of Kopec", "areaLevel": 42, "waypoint": false, "steps": ["Ketzuli töten"]},
-        {"name": "Utzaal", "areaLevel": 43, "waypoint": true, "steps": ["Viper Napuatzi töten, Sacrificial Heart mitnehmen"]},
-        {"name": "Aggorat", "areaLevel": 44, "waypoint": true, "steps": ["Sacrificial Heart am Altar opfern"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte", "source": "Blood Sacrifice"}]},
-        {"name": "The Black Chambers", "areaLevel": 45, "waypoint": true, "steps": ["Doryani töten (Akt-Boss)"]}
-      ]
+        {
+          "name": "Sandswept Marsh",
+          "areaLevel": 33,
+          "waypoint": true,
+          "steps": [
+            "Rootdredge töten"
+          ],
+          "areaId": "G3_1"
+        },
+        {
+          "name": "Jungle Ruins",
+          "areaLevel": 34,
+          "waypoint": true,
+          "steps": [
+            "Mighty Silverfist töten"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte",
+              "source": "Silverfist"
+            }
+          ],
+          "areaId": "G3_3"
+        },
+        {
+          "name": "Infested Barrens",
+          "areaLevel": 35,
+          "waypoint": true,
+          "steps": [
+            "Weiter zu Venom Crypts und Wetlands"
+          ],
+          "areaId": "G3_2_1"
+        },
+        {
+          "name": "The Venom Crypts",
+          "areaLevel": 35,
+          "waypoint": true,
+          "steps": [
+            "Venom Vial holen, Servi bringen"
+          ],
+          "rewards": [
+            {
+              "type": "choice",
+              "value": "Wahl (permanent): 25% Stun Threshold / 30% Ailment Threshold / 25% Mana-Reg",
+              "source": "Venom Draught"
+            }
+          ],
+          "areaId": "G3_4"
+        },
+        {
+          "name": "Chimeral Wetlands",
+          "areaLevel": 36,
+          "waypoint": true,
+          "steps": [
+            "Xyclucian töten (Schlüssel für Trial of Chaos)"
+          ],
+          "areaId": "G3_5"
+        },
+        {
+          "name": "Jiquani's Machinarium",
+          "areaLevel": 37,
+          "waypoint": true,
+          "steps": [
+            "Blackjaw töten, Flame Core benutzen"
+          ],
+          "rewards": [
+            {
+              "type": "resistance",
+              "value": "+10% Feuer",
+              "source": "Blackjaw"
+            }
+          ],
+          "areaId": "G3_6_1"
+        },
+        {
+          "name": "Jiquani's Sanctum",
+          "areaLevel": 38,
+          "waypoint": true,
+          "steps": [
+            "Zicoatl töten"
+          ],
+          "areaId": "G3_6_2"
+        },
+        {
+          "name": "The Temple of Chaos",
+          "areaLevel": 38,
+          "waypoint": true,
+          "steps": [
+            "Vorraum zur Trial of Chaos: Inscribed Ultimatum einsetzen"
+          ],
+          "areaId": "G3_10_Airlock"
+        },
+        {
+          "name": "The Trial of Chaos",
+          "areaId": "G3_10",
+          "areaLevel": 38,
+          "waypoint": false,
+          "steps": [
+            "Trial of Chaos abschließen"
+          ],
+          "rewards": [
+            {
+              "type": "ascendancy",
+              "value": "+2 Aszendenzpunkte",
+              "source": "Trial of Chaos"
+            }
+          ]
+        },
+        {
+          "name": "The Matlan Waterways",
+          "areaLevel": 39,
+          "waypoint": true,
+          "steps": [
+            "Weiter zum Bog / Drowned City"
+          ],
+          "areaId": "G3_2_2"
+        },
+        {
+          "name": "The Azak Bog",
+          "areaLevel": 40,
+          "waypoint": true,
+          "steps": [
+            "Ignagduk töten, Skull benutzen"
+          ],
+          "rewards": [
+            {
+              "type": "spirit",
+              "value": "+30 Spirit",
+              "source": "Ignagduk"
+            }
+          ],
+          "areaId": "G3_7"
+        },
+        {
+          "name": "The Drowned City",
+          "areaLevel": 40,
+          "waypoint": true,
+          "steps": [
+            "Weiter zu Molten Vault und Apex"
+          ],
+          "areaId": "G3_8"
+        },
+        {
+          "name": "The Molten Vault",
+          "areaLevel": 41,
+          "waypoint": true,
+          "steps": [
+            "Mektul töten, mit Oswald reden (Reforging Bench)"
+          ],
+          "areaId": "G3_9"
+        },
+        {
+          "name": "Apex of Filth",
+          "areaLevel": 41,
+          "waypoint": true,
+          "steps": [
+            "Queen of Filth töten"
+          ],
+          "areaId": "G3_11"
+        },
+        {
+          "name": "Temple of Kopec",
+          "areaLevel": 42,
+          "waypoint": false,
+          "steps": [
+            "Ketzuli töten"
+          ],
+          "areaId": "G3_12"
+        },
+        {
+          "name": "Utzaal",
+          "areaLevel": 43,
+          "waypoint": true,
+          "steps": [
+            "Viper Napuatzi töten, Sacrificial Heart mitnehmen"
+          ],
+          "areaId": "G3_14"
+        },
+        {
+          "name": "Aggorat",
+          "areaLevel": 44,
+          "waypoint": true,
+          "steps": [
+            "Sacrificial Heart am Altar opfern"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte",
+              "source": "Blood Sacrifice"
+            }
+          ],
+          "areaId": "G3_16"
+        },
+        {
+          "name": "The Black Chambers",
+          "areaLevel": 45,
+          "waypoint": true,
+          "steps": [
+            "Doryani töten (Akt-Boss)"
+          ],
+          "areaId": "G3_17"
+        }
+      ],
+      "townAreaId": "G3_town"
     },
     {
       "act": 4,
@@ -97,20 +619,176 @@
       "targetLevelAtBoss": "52-54",
       "finalBoss": "Tavakai (Heart of the Tribe)",
       "zones": [
-        {"name": "Isle of Kin", "areaLevel": 46, "waypoint": true, "steps": ["Blind Beast töten"], "rewards": [{"type": "resistance", "value": "+10% Blitz (Sulphite Potion)", "source": "Blind Beast", "verified": false}]},
-        {"name": "Kedge Bay", "areaLevel": 46, "waypoint": true, "steps": ["Weiter nach Journey's End"]},
-        {"name": "Journey's End", "areaLevel": 47, "waypoint": true, "steps": ["Dark Mists: Omniphobia töten, Tujen"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte", "source": "Dark Mists"}]},
-        {"name": "Whakapanu Island", "areaLevel": 46, "waypoint": true, "steps": ["Great White One töten, Shark Fin zu Kaimana"], "rewards": [{"type": "choice", "value": "Wahl: Kaom's Lesson oder Rakiata's Lesson", "source": "Great White One"}]},
-        {"name": "Eye of Hinekora", "areaLevel": 46, "waypoint": true, "steps": ["Im Silent Hall Respekt zollen (Navali)"], "rewards": [{"type": "mana", "value": "+5% max. Mana", "source": "Navali's Rest"}]},
-        {"name": "Halls of the Dead", "areaLevel": 47, "waypoint": true, "steps": ["Die drei Tests (Tawhoa, Tasalio, Ngamahu) machen, Tattoos opfern", "Yama the White: Silver Coin an Navali"], "rewards": [{"type": "choice", "value": "3x Wahl: +5 Attribut oder +5% Resistenz", "source": "Tattoos"}]},
-        {"name": "Trial of the Ancestors", "areaLevel": 51, "waypoint": true, "steps": ["Yama besiegen, mit Hinekora reden"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte", "source": "Trial of the Ancestors"}]},
-        {"name": "Abandoned Prison", "areaLevel": 46, "waypoint": true, "steps": ["Goddess of Justice Statue (verschlossene Kapelle)"], "rewards": [{"type": "choice", "value": "Wahl: 30% Leben- oder Mana-Erholung aus Flasks", "source": "Goddess of Justice"}]},
-        {"name": "Shrike Island", "areaLevel": 46, "waypoint": true, "steps": ["Scourge of the Skies töten"]},
-        {"name": "Arastas", "areaLevel": 52, "waypoint": true, "steps": ["Weiter zur Excavation"]},
-        {"name": "The Excavation", "areaLevel": 52, "waypoint": true, "steps": ["Benedictus töten"]},
-        {"name": "Ngakanu", "areaLevel": 53, "waypoint": true, "steps": ["Weiter zu Heart of the Tribe"]},
-        {"name": "Heart of the Tribe", "areaLevel": 53, "waypoint": true, "steps": ["Tavakai töten (Akt-Boss)"]}
-      ]
+        {
+          "name": "Isle of Kin",
+          "areaLevel": 46,
+          "waypoint": true,
+          "steps": [
+            "Blind Beast töten"
+          ],
+          "rewards": [
+            {
+              "type": "resistance",
+              "value": "+10% Blitz (Sulphite Potion)",
+              "source": "Blind Beast",
+              "verified": false
+            }
+          ],
+          "areaId": "G4_1_1"
+        },
+        {
+          "name": "Kedge Bay",
+          "areaLevel": 46,
+          "waypoint": true,
+          "steps": [
+            "Weiter nach Journey's End"
+          ],
+          "areaId": "G4_2_1"
+        },
+        {
+          "name": "Journey's End",
+          "areaLevel": 47,
+          "waypoint": true,
+          "steps": [
+            "Dark Mists: Omniphobia töten, Tujen"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte",
+              "source": "Dark Mists"
+            }
+          ],
+          "areaId": "G4_2_2"
+        },
+        {
+          "name": "Whakapanu Island",
+          "areaLevel": 46,
+          "waypoint": true,
+          "steps": [
+            "Great White One töten, Shark Fin zu Kaimana"
+          ],
+          "rewards": [
+            {
+              "type": "choice",
+              "value": "Wahl: Kaom's Lesson oder Rakiata's Lesson",
+              "source": "Great White One"
+            }
+          ],
+          "areaId": "G4_3_1"
+        },
+        {
+          "name": "Eye of Hinekora",
+          "areaLevel": 46,
+          "waypoint": true,
+          "steps": [
+            "Im Silent Hall Respekt zollen (Navali)"
+          ],
+          "rewards": [
+            {
+              "type": "mana",
+              "value": "+5% max. Mana",
+              "source": "Navali's Rest"
+            }
+          ],
+          "areaId": "G4_4_1"
+        },
+        {
+          "name": "Halls of the Dead",
+          "areaLevel": 47,
+          "waypoint": true,
+          "steps": [
+            "Die drei Tests (Tawhoa, Tasalio, Ngamahu) machen, Tattoos opfern",
+            "Yama the White: Silver Coin an Navali"
+          ],
+          "rewards": [
+            {
+              "type": "choice",
+              "value": "3x Wahl: +5 Attribut oder +5% Resistenz",
+              "source": "Tattoos"
+            }
+          ],
+          "areaId": "G4_4_2"
+        },
+        {
+          "name": "Trial of the Ancestors",
+          "areaLevel": 51,
+          "waypoint": true,
+          "steps": [
+            "Yama besiegen, mit Hinekora reden"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte",
+              "source": "Trial of the Ancestors"
+            }
+          ],
+          "areaId": "G4_4_3"
+        },
+        {
+          "name": "Abandoned Prison",
+          "areaLevel": 46,
+          "waypoint": true,
+          "steps": [
+            "Goddess of Justice Statue (verschlossene Kapelle)"
+          ],
+          "rewards": [
+            {
+              "type": "choice",
+              "value": "Wahl: 30% Leben- oder Mana-Erholung aus Flasks",
+              "source": "Goddess of Justice"
+            }
+          ],
+          "areaId": "G4_5_1"
+        },
+        {
+          "name": "Shrike Island",
+          "areaLevel": 46,
+          "waypoint": true,
+          "steps": [
+            "Scourge of the Skies töten"
+          ],
+          "areaId": "G4_7"
+        },
+        {
+          "name": "Arastas",
+          "areaLevel": 52,
+          "waypoint": true,
+          "steps": [
+            "Weiter zur Excavation"
+          ],
+          "areaId": "G4_8b"
+        },
+        {
+          "name": "The Excavation",
+          "areaLevel": 52,
+          "waypoint": true,
+          "steps": [
+            "Benedictus töten"
+          ],
+          "areaId": "G4_10"
+        },
+        {
+          "name": "Ngakanu",
+          "areaLevel": 53,
+          "waypoint": true,
+          "steps": [
+            "Weiter zu Heart of the Tribe"
+          ],
+          "areaId": "G4_11_1a"
+        },
+        {
+          "name": "Heart of the Tribe",
+          "areaLevel": 53,
+          "waypoint": true,
+          "steps": [
+            "Tavakai töten (Akt-Boss)"
+          ],
+          "areaId": "G4_11_2"
+        }
+      ],
+      "townAreaId": "G4_town"
     },
     {
       "act": 5,
@@ -119,25 +797,185 @@
       "targetLevelAtBoss": "59-61",
       "finalBoss": "Lumerius (Square of the Saviour)",
       "zones": [
-        {"name": "Oriath Harbour", "areaLevel": 54, "waypoint": true, "steps": ["Odyg töten"]},
-        {"name": "Slums of Theopolis", "areaLevel": 54, "waypoint": false, "steps": ["Ursea töten"]},
-        {"name": "The Cisterns", "areaLevel": 55, "waypoint": true, "steps": ["Vermin Lord töten, Blockade lösen (Restoring the Supply)", "Mysterious Vial benutzen"], "rewards": [{"type": "life", "value": "+5% max. Leben", "source": "Mysterious Vial"}]},
-        {"name": "Plaza of Patrons", "areaLevel": 55, "waypoint": true, "steps": ["Profane Colossus töten"]},
-        {"name": "The Grand Arena", "areaLevel": 56, "waypoint": true, "steps": ["Thrax töten (Dear Veronica)"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte", "source": "Thrax"}]},
-        {"name": "Eternal Pantheon", "areaLevel": 56, "waypoint": true, "steps": ["Phanos töten"]},
-        {"name": "The Hallowed Tombs", "areaLevel": 56, "waypoint": true, "steps": ["Caelus töten"]},
-        {"name": "Gardens of Cecilia", "areaLevel": 57, "waypoint": true, "steps": ["Durchlaufen"]},
-        {"name": "Fallen Estates", "areaLevel": 57, "waypoint": true, "steps": ["Weiter zu Crypt und Estate"]},
-        {"name": "Blighted Crypt", "areaLevel": 58, "waypoint": true, "steps": ["Heart of the Blight töten, Gemcrust Skull benutzen"], "rewards": [{"type": "spirit", "value": "+40 Spirit", "source": "Gemcrust Skull"}]},
-        {"name": "Estate of the High Templar", "areaLevel": 58, "waypoint": true, "steps": ["Siro töten", "Buch in der Bibliothek lesen"], "rewards": [{"type": "resistance", "value": "+5% Chaos", "source": "Bibliotheksbuch", "verified": false}]},
-        {"name": "The Undercroft", "areaLevel": 58, "waypoint": true, "steps": ["Rafe im Makeshift Prison befreien (Hinweise zu Crypt und Den)"]},
-        {"name": "Den of Pleasure", "areaLevel": 59, "waypoint": true, "steps": ["Armando töten"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte", "source": "Armando"}]},
-        {"name": "Cradle of the Nine", "areaLevel": 59, "waypoint": true, "steps": ["Paulius töten"]},
-        {"name": "The Procession Hall", "areaLevel": 59, "waypoint": true, "steps": ["Nero töten"]},
-        {"name": "Noble Terraces", "areaLevel": 60, "waypoint": true, "steps": ["Magnus töten"]},
-        {"name": "Square of the Saviour", "areaLevel": 60, "waypoint": true, "steps": ["Lumerius töten (Akt-Boss)"]}
+        {
+          "name": "Oriath Harbour",
+          "areaLevel": 54,
+          "waypoint": true,
+          "steps": [
+            "Odyg töten"
+          ]
+        },
+        {
+          "name": "Slums of Theopolis",
+          "areaLevel": 54,
+          "waypoint": false,
+          "steps": [
+            "Ursea töten"
+          ]
+        },
+        {
+          "name": "The Cisterns",
+          "areaLevel": 55,
+          "waypoint": true,
+          "steps": [
+            "Vermin Lord töten, Blockade lösen (Restoring the Supply)",
+            "Mysterious Vial benutzen"
+          ],
+          "rewards": [
+            {
+              "type": "life",
+              "value": "+5% max. Leben",
+              "source": "Mysterious Vial"
+            }
+          ]
+        },
+        {
+          "name": "Plaza of Patrons",
+          "areaLevel": 55,
+          "waypoint": true,
+          "steps": [
+            "Profane Colossus töten"
+          ]
+        },
+        {
+          "name": "The Grand Arena",
+          "areaLevel": 56,
+          "waypoint": true,
+          "steps": [
+            "Thrax töten (Dear Veronica)"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte",
+              "source": "Thrax"
+            }
+          ]
+        },
+        {
+          "name": "Eternal Pantheon",
+          "areaLevel": 56,
+          "waypoint": true,
+          "steps": [
+            "Phanos töten"
+          ]
+        },
+        {
+          "name": "The Hallowed Tombs",
+          "areaLevel": 56,
+          "waypoint": true,
+          "steps": [
+            "Caelus töten"
+          ]
+        },
+        {
+          "name": "Gardens of Cecilia",
+          "areaLevel": 57,
+          "waypoint": true,
+          "steps": [
+            "Durchlaufen"
+          ]
+        },
+        {
+          "name": "Fallen Estates",
+          "areaLevel": 57,
+          "waypoint": true,
+          "steps": [
+            "Weiter zu Crypt und Estate"
+          ]
+        },
+        {
+          "name": "Blighted Crypt",
+          "areaLevel": 58,
+          "waypoint": true,
+          "steps": [
+            "Heart of the Blight töten, Gemcrust Skull benutzen"
+          ],
+          "rewards": [
+            {
+              "type": "spirit",
+              "value": "+40 Spirit",
+              "source": "Gemcrust Skull"
+            }
+          ]
+        },
+        {
+          "name": "Estate of the High Templar",
+          "areaLevel": 58,
+          "waypoint": true,
+          "steps": [
+            "Siro töten",
+            "Buch in der Bibliothek lesen"
+          ],
+          "rewards": [
+            {
+              "type": "resistance",
+              "value": "+5% Chaos",
+              "source": "Bibliotheksbuch",
+              "verified": false
+            }
+          ]
+        },
+        {
+          "name": "The Undercroft",
+          "areaLevel": 58,
+          "waypoint": true,
+          "steps": [
+            "Rafe im Makeshift Prison befreien (Hinweise zu Crypt und Den)"
+          ]
+        },
+        {
+          "name": "Den of Pleasure",
+          "areaLevel": 59,
+          "waypoint": true,
+          "steps": [
+            "Armando töten"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte",
+              "source": "Armando"
+            }
+          ]
+        },
+        {
+          "name": "Cradle of the Nine",
+          "areaLevel": 59,
+          "waypoint": true,
+          "steps": [
+            "Paulius töten"
+          ]
+        },
+        {
+          "name": "The Procession Hall",
+          "areaLevel": 59,
+          "waypoint": true,
+          "steps": [
+            "Nero töten"
+          ]
+        },
+        {
+          "name": "Noble Terraces",
+          "areaLevel": 60,
+          "waypoint": true,
+          "steps": [
+            "Magnus töten"
+          ]
+        },
+        {
+          "name": "Square of the Saviour",
+          "areaLevel": 60,
+          "waypoint": true,
+          "steps": [
+            "Lumerius töten (Akt-Boss)"
+          ]
+        }
       ],
-      "openQuestions": ["Angeblich +1 Passivpunkt durch Angeln in Akt 5 (nur eine Quelle)"]
+      "openQuestions": [
+        "Angeblich +1 Passivpunkt durch Angeln in Akt 5 (nur eine Quelle)"
+      ],
+      "townAreaId": "G5_town"
     },
     {
       "act": 6,
@@ -146,14 +984,78 @@
       "targetLevelAtBoss": "63-65",
       "finalBoss": "The Beast (Nexus of Nightmare)",
       "zones": [
-        {"name": "Corrupted Expanse", "areaLevel": 61, "waypoint": true, "steps": ["Hub: von hier in die drei Träume"]},
-        {"name": "Asala's Dream", "areaLevel": 61, "waypoint": true, "steps": ["Asala besiegen (Saving the Sekhema)"]},
-        {"name": "Doryani's Dream", "areaLevel": 61, "waypoint": true, "steps": ["Doryani besiegen (Saving the Thaumaturge)"]},
-        {"name": "Tavakai's Dream", "areaLevel": 61, "waypoint": true, "steps": ["Tavakai besiegen (Saving the Chieftain)"]},
-        {"name": "Oriana's Dream", "areaLevel": 63, "waypoint": true, "steps": ["Oriana, the Fractured töten (Buch droppt evtl. erst nach ~30 Sek.)"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte", "source": "Oriana"}]},
-        {"name": "Domain of the Beast", "areaLevel": 64, "waypoint": true, "steps": ["Weiter zum Nexus"]},
-        {"name": "Nexus of Nightmare", "areaLevel": 64, "waypoint": true, "steps": ["The Beast töten (Kampagnenende)"], "rewards": [{"type": "passive", "value": "+2 Passivpunkte", "source": "The Beast"}]}
-      ]
+        {
+          "name": "Corrupted Expanse",
+          "areaLevel": 61,
+          "waypoint": true,
+          "steps": [
+            "Hub: von hier in die drei Träume"
+          ]
+        },
+        {
+          "name": "Asala's Dream",
+          "areaLevel": 61,
+          "waypoint": true,
+          "steps": [
+            "Asala besiegen (Saving the Sekhema)"
+          ]
+        },
+        {
+          "name": "Doryani's Dream",
+          "areaLevel": 61,
+          "waypoint": true,
+          "steps": [
+            "Doryani besiegen (Saving the Thaumaturge)"
+          ]
+        },
+        {
+          "name": "Tavakai's Dream",
+          "areaLevel": 61,
+          "waypoint": true,
+          "steps": [
+            "Tavakai besiegen (Saving the Chieftain)"
+          ]
+        },
+        {
+          "name": "Oriana's Dream",
+          "areaLevel": 63,
+          "waypoint": true,
+          "steps": [
+            "Oriana, the Fractured töten (Buch droppt evtl. erst nach ~30 Sek.)"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte",
+              "source": "Oriana"
+            }
+          ]
+        },
+        {
+          "name": "Domain of the Beast",
+          "areaLevel": 64,
+          "waypoint": true,
+          "steps": [
+            "Weiter zum Nexus"
+          ]
+        },
+        {
+          "name": "Nexus of Nightmare",
+          "areaLevel": 64,
+          "waypoint": true,
+          "steps": [
+            "The Beast töten (Kampagnenende)"
+          ],
+          "rewards": [
+            {
+              "type": "passive",
+              "value": "+2 Passivpunkte",
+              "source": "The Beast"
+            }
+          ]
+        }
+      ],
+      "townAreaId": "G6_town"
     }
   ]
 }

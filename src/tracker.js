@@ -13,6 +13,7 @@ class Tracker {
     this.activeName = null;
     this.pending = []; // zone positions not yet assigned to a character
     this.lastAreaLevel = null;
+    this.lastAreaId = null;
     this.currentZone = null; // { name, areaLevel, pos|null, town:act|null }
   }
 
@@ -56,6 +57,7 @@ class Tracker {
     if (!ev) return false;
     if (ev.type === 'area') {
       this.lastAreaLevel = ev.areaLevel;
+      this.lastAreaId = ev.areaId;
       return false;
     }
     if (ev.type === 'level') {
@@ -76,8 +78,16 @@ class Tracker {
     }
     if (ev.type === 'zone') {
       const prevAct = this.currentZone && (this.currentZone.pos ? this.currentZone.pos.act : this.currentZone.town);
-      const pos = this.campaign.findZone(ev.name, this.lastAreaLevel, prevAct);
-      const town = pos ? null : this.campaign.findTown(ev.name);
+      // "Act 2" etc. is logged as a scene name next to the real town name.
+      if (/^Act \d+$/.test(ev.name)) return false;
+      // The area id from the preceding "Generating level" line is exact and
+      // language independent; the name is the fallback.
+      const pos = this.campaign.findByAreaId(this.lastAreaId) || this.campaign.findZone(ev.name, this.lastAreaLevel, prevAct);
+      const townById = this.campaign.findTownByAreaId(this.lastAreaId);
+      const town = pos ? null : townById != null ? townById : this.campaign.findTown(ev.name);
+      if (this.currentZone && this.currentZone.name === ev.name && this.currentZone.areaLevel === this.lastAreaLevel) {
+        return false; // same scene reported twice
+      }
       this.currentZone = { name: ev.name, areaLevel: this.lastAreaLevel, pos, town };
       if (pos) this.pending.push(pos);
       return true;

@@ -11,9 +11,13 @@ class Campaign {
     this.data = data;
     this.byName = new Map(); // normalized name -> [{act, index}]
     this.towns = new Map(); // normalized town name -> act number
+    this.byAreaId = new Map(); // area id from Client.txt -> {act, index}
+    this.townIds = new Map(); // town area id -> act number
     for (const act of data.acts) {
       this.towns.set(normalize(act.town), act.act);
+      if (act.townAreaId) this.townIds.set(act.townAreaId, act.act);
       act.zones.forEach((zone, index) => {
+        if (zone.areaId) this.byAreaId.set(zone.areaId, { act: act.act, index });
         const key = normalize(zone.name);
         if (!this.byName.has(key)) this.byName.set(key, []);
         this.byName.get(key).push({ act: act.act, index });
@@ -40,6 +44,15 @@ class Campaign {
       if (same) return same;
     }
     return hits[0];
+  }
+
+  findByAreaId(areaId) {
+    return (areaId && this.byAreaId.get(areaId)) || null;
+  }
+
+  findTownByAreaId(areaId) {
+    const act = areaId ? this.townIds.get(areaId) : undefined;
+    return act == null ? null : act;
   }
 
   findTown(name) {

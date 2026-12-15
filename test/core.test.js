@@ -25,7 +25,7 @@ test('parses log lines', () => {
 
 test('finds zones, ignores "The" and case', () => {
   assert.deepStrictEqual(campaign.findZone('Grelwood'), { act: 1, index: 3 });
-  assert.deepStrictEqual(campaign.findZone('the spires of deshar'), { act: 2, index: 15 });
+  assert.deepStrictEqual(campaign.findZone('the spires of deshar'), campaign.findByAreaId('G2_9_2'));
   assert.strictEqual(campaign.findTown('Kingsmarch'), 4);
   assert.strictEqual(campaign.findZone('Hideout'), null);
 });
@@ -57,7 +57,7 @@ test('tracker reconstructs progress per character', () => {
   const main = tr.snapshot().character;
   assert.strictEqual(main.name, 'Main');
   assert.strictEqual(main.level, 29);
-  assert.deepStrictEqual(main.furthest, { act: 2, index: 13 });
+  assert.deepStrictEqual(main.furthest, campaign.findByAreaId('G2_8'));
   assert.strictEqual(tr.snapshot().currentZone.town, 2);
   const alt = tr.snapshot('Alt').character;
   assert.deepStrictEqual(alt.furthest, { act: 1, index: 1 });
@@ -79,4 +79,23 @@ test('replay + tail read a log file', async () => {
   tail.stop();
   assert.deepStrictEqual(live.map((e) => e.type), ['zone', 'level']);
   assert.strictEqual(live[1].level, 4);
+});
+
+test('area id wins over name; "Act N" scene names are ignored', () => {
+  const tr = new Tracker(campaign);
+  const lines = [
+    `${D} Generating level 32 area "G2_town" with seed 1`,
+    `${T} [SCENE] Set Source [(null)]`,
+    `${T} [SCENE] Set Source [Act 2]`,
+    `${T} [SCENE] Set Source [The Ardura Caravan]`,
+    `${D} Generating level 24 area "G2_6" with seed 1`,
+    `${T} [SCENE] Set Source [Valley of the Titans]`,
+    `${T} : Main (Witch) is now level 25`,
+  ];
+  for (const l of lines) tr.handle(parseLine(l));
+  tr.flush();
+  const snap = tr.snapshot();
+  assert.strictEqual(snap.currentZone.name, 'Valley of the Titans');
+  assert.deepStrictEqual(snap.character.furthest, campaign.findByAreaId('G2_6'));
+  assert.strictEqual(campaign.findTownByAreaId('G2_town'), 2);
 });
