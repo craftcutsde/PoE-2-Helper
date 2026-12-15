@@ -131,3 +131,18 @@ test('other players levelling up in the same area are not own characters', () =>
   assert.deepStrictEqual(snap.characters.map((c) => c.name), ['Main']);
   assert.deepStrictEqual(snap.character.furthest, campaign.findByAreaId('G1_12'));
 });
+
+test('re-entering an instance without a new area id uses the zone name', () => {
+  const tr = new Tracker(campaign);
+  const lines = [
+    ...own('Main', 'Witch', 2, 20),
+    `${D} Generating level 20 area "G2_3a" with seed 1`,
+    `${T} [SCENE] Set Source [The Halani Gates]`,
+    `${D} Generating level 32 area "G2_town" with seed 1`,
+    `${T} [SCENE] Set Source [The Ardura Caravan]`,
+    `${T} [SCENE] Set Source [The Halani Gates]`,
+  ];
+  for (const l of lines) tr.handle(parseLine(l));
+  tr.flush();
+  assert.deepStrictEqual(tr.snapshot().currentZone.pos, campaign.findByAreaId('G2_3a'));
+});

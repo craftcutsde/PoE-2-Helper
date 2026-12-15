@@ -66,6 +66,15 @@ function autoPos() {
   const cz = snap.currentZone;
   const following = !state.selectedChar || state.selectedChar === snap.activeName;
   if (following && cz && cz.pos) return cz.pos;
+  // In the town of an earlier act (e.g. going back for a missed reward):
+  // show that act, starting at its first zone with an open reward.
+  if (following && cz && cz.town != null && ch && ch.furthest && cz.town < ch.furthest.act) {
+    const fi = routeIndex(ch.furthest);
+    const inAct = flat.map((g, k) => ({ g, k })).filter(({ g }) => g.act === cz.town);
+    const open = inAct.find(({ g, k }) => (g.zone.rewards || []).some((r, i) => !isRewardDone(rewardId(g.act, g.index, i), k, fi)));
+    const pick = open || inAct[inAct.length - 1];
+    if (pick) return { act: pick.g.act, index: pick.g.index };
+  }
   if (ch && ch.furthest) {
     const fi = routeIndex(ch.furthest);
     if (flat[fi] && flat[fi].actData.hub) {
@@ -163,7 +172,8 @@ function render() {
 
   let hint = '';
   if (manualPos) hint = 'Manuelle Ansicht. "● aktuell" springt zurück.';
-  else if (cz && cz.town != null) hint = `Du bist in der Stadt (${cz.name}). Angezeigt: deine weiteste Zone.`;
+  else if (cz && cz.town != null && cz.town !== entry.act) hint = `Du bist in ${cz.name} (Akt ${cz.town}).`;
+  else if (cz && cz.town != null) hint = `Du bist in der Stadt (${cz.name}). Angezeigt: als Nächstes empfohlen.`;
   else if (cz && !cz.pos) hint = `Aktuelle Zone „${cz.name}“ ist nicht in der Route. Angezeigt: deine weiteste Zone.`;
   else if (!waypointSafe(zone)) hint = 'Kein Wegpunkt in dieser Zone.';
   const missingReq = missingRequirements(entry);
@@ -216,7 +226,11 @@ function render() {
     ? `Akt ${entry.act}: noch ${actOpen} von ${actTotal} offen`
     : `Akt ${entry.act}: alles Wichtige erledigt ✓`;
   $('actBox').classList.toggle('complete', actOpen === 0);
-  if (!manualPos && cz && cz.town != null && actOpen) {
+  if (!manualPos && cz && cz.town != null && cz.town < (ch && ch.furthest ? ch.furthest.act : 99)) {
+    $('zoneHint').textContent = actOpen
+      ? `Du bist in ${cz.name} (Akt ${cz.town}). Hier noch ${actOpen} Belohnung(en) offen, siehe Liste.`
+      : `Du bist in ${cz.name} (Akt ${cz.town}). In diesem Akt ist alles Wichtige erledigt.`;
+  } else if (!manualPos && cz && cz.town != null && cz.town === entry.act && actOpen) {
     const base = actData.hub ? actData.hubNote + ' ' : 'Du bist in der Stadt. ';
     $('zoneHint').textContent = `${base}In Akt ${entry.act} noch ${actOpen} Belohnung(en) offen (Liste unten).`;
   }

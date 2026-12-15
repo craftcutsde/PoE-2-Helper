@@ -120,6 +120,9 @@ class Tracker {
       const townById = this.campaign.findTownByAreaId(this.lastAreaId);
       const town = pos ? null : townById != null ? townById : this.campaign.findTown(ev.name);
       this.currentZone = { name: ev.name, areaLevel: this.lastAreaLevel, pos, town };
+      // An area id belongs to exactly one scene change. Re-entering an open
+      // instance logs no new "Generating" line, so don't reuse a stale id.
+      this.lastAreaId = null;
       if (pos) this.pending.push(pos);
       return true;
     }
