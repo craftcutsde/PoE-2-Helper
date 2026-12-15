@@ -1,14 +1,14 @@
 {
   "name": "poe2-helper",
   "productName": "PoE2-Helper",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Path of Exile 2 campaign leveling overlay",
   "main": "src/main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "package:win": "electron-packager . PoE2-Helper --platform=win32 --arch=x64 --out=dist --overwrite --asar --ignore=^/dist --ignore=^/test --ignore=^/.github"
+    "package:win": "electron-packager . PoE2-Helper --platform=win32 --arch=x64 --out=dist --overwrite --asar --ignore=^/dist --ignore=^/test --ignore=^/.github --ignore=^/tools"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",

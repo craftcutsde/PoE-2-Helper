@@ -12,6 +12,7 @@ const campaignData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data
 const campaign = new Campaign(campaignData);
 const routeData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'route-1.0.json'), 'utf8'));
 const route = new Route(routeData, campaign);
+const remindersData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'reminders.json'), 'utf8'));
 
 // Route view for the renderer: where you are in the chapter list.
 function routeView(snap) {
@@ -75,7 +76,17 @@ let tracker = null;
 let tail = null;
 let status = { state: 'starting', message: '' };
 let selectedChar = null; // null = follow active character
+let activeReminder = null; // { id, text } shown until dismissed
 let clickThrough = false;
+
+// Warn when the game is newer than the route data (major.minor differs).
+function versionWarning(snap) {
+  const v = snap && snap.gameVersion;
+  const ours = campaignData.meta.gameVersion;
+  if (!v || !ours) return null;
+  const mm = (x) => String(x).split('.').slice(0, 2).join('.');
+  return mm(v) === mm(ours) ? null : `Spielversion ${v}, die Daten sind für ${ours}. Route und Belohnungen können abweichen.`;
+}
 
 function sendState() {
   if (!win || win.isDestroyed()) return;
@@ -91,6 +102,10 @@ function sendState() {
     selectedChar,
     clickThrough,
     logPath: settings.logPath,
+    reminder: activeReminder,
+    autoHide: settings.autoHide !== false,
+    compact: !!settings.compact,
+    versionWarning: versionWarning(snap),
     opacity: settings.opacity || 0.92,
   });
 }
@@ -116,8 +131,11 @@ async function startLog() {
     const offset = await replay(settings.logPath, (ev) => tracker.handle(ev));
     tracker.flush();
     status = { state: 'live', message: '' };
+    checkReminders(true);
     sendState();
     tail = new Tail(settings.logPath, offset, (ev) => {
+      if (ev.type === 'focus') onGameFocus(ev.focused);
+      if (ev.type === 'level' || ev.type === 'zone') setTimeout(checkReminders, 0);
       if (tracker.handle(ev)) {
         tracker.flush();
         sendState();
@@ -125,6 +143,60 @@ async function startLog() {
     });
   } catch (err) {
     status = { state: 'error', message: `Log konnte nicht gelesen werden: ${err.message}` };
+    sendState();
+  }
+}
+
+// ---------- auto hide (game focus) ----------
+// The game logs "[WINDOW] Gained focus" / "Lost focus". When you switch to
+// another program, the overlay hides; when you come back, it shows again
+// without taking the focus. Clicking the overlay itself does not hide it.
+let manualHidden = false;
+let autoHidden = false;
+let focusTimer = null;
+
+function onGameFocus(focused) {
+  if (settings.autoHide === false || !win || win.isDestroyed()) return;
+  clearTimeout(focusTimer);
+  if (focused) {
+    if (autoHidden && !manualHidden) win.showInactive();
+    autoHidden = false;
+    return;
+  }
+  focusTimer = setTimeout(() => {
+    if (!win || win.isDestroyed() || win.isFocused() || tracker.focused !== false) return;
+    if (win.isVisible()) {
+      autoHidden = true;
+      win.hide();
+    }
+  }, 700);
+}
+
+// ---------- reminders ----------
+// Pop-up hints at a level or when entering a zone (data/reminders.json, can
+// be extended in settings.json under "reminders"). Each fires once per
+// character.
+function checkReminders(initial) {
+  const snap = tracker && tracker.snapshot();
+  const ch = snap && snap.character;
+  if (!ch) return;
+  const p = (progress[ch.name] = progress[ch.name] || { rewards: {} });
+  p.reminders = p.reminders || {};
+  const all = [...remindersData, ...(settings.reminders || [])];
+  const cz = snap.currentZone;
+  let changed = false;
+  for (const r of all) {
+    const id = r.id || `${r.level || ''}|${r.zone || ''}`;
+    if (p.reminders[id]) continue;
+    const hit = (r.level && ch.level >= r.level) || (r.zone && cz && cz.name === r.zone);
+    if (!hit) continue;
+    p.reminders[id] = true;
+    changed = true;
+    // On start only mark what is already behind you, don't pop old ones.
+    if (!initial) activeReminder = { id, text: r.text };
+  }
+  if (changed) {
+    save('progress.json', progress);
     sendState();
   }
 }
@@ -183,8 +255,14 @@ function registerShortcuts() {
   };
   reg(hk.toggle, () => {
     if (!win) return;
-    if (win.isVisible()) win.hide();
-    else win.showInactive();
+    autoHidden = false;
+    if (win.isVisible()) {
+      manualHidden = true;
+      win.hide();
+    } else {
+      manualHidden = false;
+      win.showInactive();
+    }
   });
   reg(hk.clickThrough, () => setClickThrough(!clickThrough));
   reg(hk.next, () => win && win.webContents.send('nav', 1));
@@ -231,7 +309,24 @@ ipcMain.on('set-opacity', (_e, value) => {
 });
 ipcMain.on('toggle-click-through', () => setClickThrough(!clickThrough));
 ipcMain.on('quit', () => app.quit());
-ipcMain.on('minimize', () => win && win.hide());
+ipcMain.on('minimize', () => {
+  manualHidden = true;
+  if (win) win.hide();
+});
+ipcMain.on('dismiss-reminder', () => {
+  activeReminder = null;
+  sendState();
+});
+ipcMain.on('set-compact', (_e, on) => {
+  settings.compact = !!on;
+  save('settings.json', settings);
+  sendState();
+});
+ipcMain.on('set-auto-hide', (_e, on) => {
+  settings.autoHide = !!on;
+  save('settings.json', settings);
+  sendState();
+});
 
 // ---------- app ----------
 if (!app.requestSingleInstanceLock()) {
@@ -258,7 +353,7 @@ if (!app.requestSingleInstanceLock()) {
         const img = await win.webContents.capturePage();
         fs.writeFileSync(process.env.POE2H_SCREENSHOT, img.toPNG());
         app.quit();
-      }, 3000);
+      }, Number(process.env.POE2H_SCREENSHOT_DELAY) || 3000);
     }
   });
   app.on('will-quit', () => {

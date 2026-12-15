@@ -15,5 +15,8 @@ contextBridge.exposeInMainWorld('helper', {
   setOpacity: (v) => ipcRenderer.send('set-opacity', v),
   toggleClickThrough: () => ipcRenderer.send('toggle-click-through'),
   minimize: () => ipcRenderer.send('minimize'),
+  dismissReminder: () => ipcRenderer.send('dismiss-reminder'),
+  setAutoHide: (on) => ipcRenderer.send('set-auto-hide', on),
+  setCompact: (on) => ipcRenderer.send('set-compact', on),
   quit: () => ipcRenderer.send('quit'),
 });

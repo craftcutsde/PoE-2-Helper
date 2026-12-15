@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "https://www.poe2way.com/act-guide (Akt 1-4, 1.0), pathofexile.gg + games.gg (Akt 5-6)",
+    "source": "https://www.poe2way.com/act-guide (Akt 1-4, 1.0), Exile UI 1.0-Guide (MIT) + pathofexile.gg (Akt 5-6)",
     "stand": "2026-12-15"
   },
   "acts": [
@@ -557,112 +557,136 @@
         {
           "zone": "Oriath Harbour",
           "steps": [
-            "Hooded One, Cedrus befreien, Odyg töten → Hideaway",
-            "In der Hideaway: Elwynian (Restoring the Supply)"
+            "Hooded One, Cedrus befreien, Odyg töten",
+            "Weiter zu Slums of Theopolis"
           ]
         },
         {
           "zone": "Slums of Theopolis",
           "steps": [
-            "Ursea töten, Eingang zu The Cisterns"
+            "Orphanage (am Rand): Ursea töten",
+            "Eingang zu The Cisterns in der Nähe"
           ]
         },
         {
           "zone": "The Cisterns",
           "steps": [
-            "Vermin Lord töten, Roach Nests am Wasserrad zerstören",
-            "Elwynian: Mysterious Vial (+5% Leben)"
+            "Roach Nests am Wasserrad (Mitte) zerstören",
+            "Vermin Lord töten (hinten, Ausgang)",
+            "Weiter zur Plaza of Patrons"
           ]
         },
         {
           "zone": "Plaza of Patrons",
           "steps": [
-            "Profane Colossus töten, Cedrus beschwören (Dear Veronica)",
-            "Abstecher in The Grand Arena"
+            "Wegpunkt → Hideaway: Elwynian, Mysterious Vial (+5% Leben)",
+            "Zurück, den Statuen folgen",
+            "Kurz in The Grand Arena (Wegpunkt), dann Eternal Pantheon"
           ]
         },
         {
           "zone": "The Grand Arena",
           "steps": [
-            "Thrax töten, Veronica zu Cedrus/Elwynian, Buch (+2 Passivpunkte)"
+            "Nur Wegpunkt holen, wieder raus"
           ]
         },
         {
           "zone": "Eternal Pantheon",
           "steps": [
-            "Temple of Innocence: Cedrus, Hooded One, Innocence",
-            "Phanos töten"
+            "Temple Gate (am Rand) finden, Innocence befreien",
+            "Weiter zu The Hallowed Tombs"
           ]
         },
         {
           "zone": "The Hallowed Tombs",
           "steps": [
-            "Caelus töten, Abstecher Blighted Crypt"
+            "2 Arena-Nebenbereiche finden (im ersten Wegpunkt)",
+            "Wegpunkt → The Grand Arena"
           ]
         },
         {
-          "zone": "Blighted Crypt",
+          "zone": "The Grand Arena",
           "steps": [
-            "Elwynian beschwören, Heart of the Blight töten",
-            "Gemcrust Skull (+40 Spirit), zurück zu Elwynian"
+            "Thrax töten (Dear Veronica)",
+            "Portal → Hideaway: Elwynian, Cedrus: Buch (+2 Passivpunkte)",
+            "Wegpunkt → Gardens of Cecilia"
           ]
         },
         {
           "zone": "Gardens of Cecilia",
           "steps": [
-            "Weiter zu Fallen Estates"
+            "Weiter zu Fallen Estates (am Rand)"
           ]
         },
         {
           "zone": "Fallen Estates",
           "steps": [
-            "Cedrus und Elwynian beschwören",
+            "Am Tor: Cedrus",
+            "Den of Pleasure auf dem Weg noch auslassen",
             "Weiter zum Estate of the High Templar"
           ]
         },
         {
           "zone": "Estate of the High Templar",
           "steps": [
-            "4 Büsten auf die Sockel, Siro töten",
-            "⚠️ Bibliotheksbuch lesen (+5% Chaos?)"
+            "Nur Wegpunkt holen",
+            "Wegpunkt → Blighted Crypt"
+          ]
+        },
+        {
+          "zone": "Blighted Crypt",
+          "steps": [
+            "Plagued Core (am Rand), Blight Swarms töten",
+            "Gemcrust Skull (+40 Spirit), Portal → Hideaway: Elwynian",
+            "Wegpunkt → Estate of the High Templar"
+          ]
+        },
+        {
+          "zone": "Estate of the High Templar",
+          "steps": [
+            "Auf jeder Etage Büsten finden und auf die Sockel, Siro töten",
+            "⚠️ Bibliotheksbuch lesen (+5% Chaos?)",
+            "Paneel in der Nähe öffnen → Den of Pleasure"
           ]
         },
         {
           "zone": "Den of Pleasure",
           "steps": [
-            "Armando töten (+2 Passivpunkte)"
+            "Armando töten (+2 Passivpunkte, Buch)",
+            "Zurück zu The Undercroft"
           ]
         },
         {
           "zone": "The Undercroft",
           "steps": [
-            "Rafe im Makeshift Prison",
+            "Optional: Rafe im Makeshift Prison",
             "Weiter zu Cradle of the Nine"
           ]
         },
         {
           "zone": "Cradle of the Nine",
           "steps": [
-            "Paulius töten, Innocence"
+            "Der Stimme folgen: Ceremony, Paulius in der Arena töten",
+            "Innocence, weiter zur Procession Hall"
           ]
         },
         {
           "zone": "The Procession Hall",
           "steps": [
-            "Nero töten"
+            "Nero töten, weiter zu Noble Terraces"
           ]
         },
         {
           "zone": "Noble Terraces",
           "steps": [
-            "Magnus töten"
+            "Magnus töten (oder Hebel), weiter zum Square of the Saviour"
           ]
         },
         {
           "zone": "Square of the Saviour",
           "steps": [
             "Lumerius töten (Akt-Boss)",
-            "Hooded One → Akt 6"
+            "Weiter nach All That Remains (Akt 6)"
           ]
         }
       ]

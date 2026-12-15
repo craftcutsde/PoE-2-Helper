@@ -4,14 +4,16 @@
     "patch": "1.0.0 (Release 11.12.2026)",
     "stand": "2026-12-15",
     "hinweis": "Zonennamen auf Englisch, wie im englischen Client. Gebiets-Level = Monster-Level der Zone. verified=false heißt: nur eine Quelle oder Quellen widersprechen sich. areaId = interne Gebiets-ID aus Client.txt (sprachunabhängig). Akt 1-3 und Teile von Akt 4 mit echtem 1.0-Log abgeglichen.",
-    "xp_regel": "Volle XP, solange Gebiets-Level innerhalb von 3 + abgerundet(Charakter-Level / 16) um dein Level liegt. Faustregel: Charakter-Level ungefähr gleich Gebiets-Level halten.",
+    "xp_regel": "Volle XP, solange das Gebiet bis zu 3 + abgerundet(Level/16) über deinem Level liegt. Liegst du über dem Gebietslevel, sinkt die XP sofort: ((L+5)/(L+5+d^2,5))^1,3 (Community-Formel, wie Exile UI).",
     "quellen": [
       "https://gamertagmythras.com/blog/path-of-exile-2/path-of-exile-2-campaign-walkthrough",
       "https://outputlag.com/guides/path-of-exile-2-permanent-campaign-buffs-rewards-checklist/",
       "https://metabot.gg/en/path-of-exile-2/leveling",
-      "https://pathofexile.gg/path-of-exile-2-patch-1-0-0-guide-summary"
+      "https://pathofexile.gg/path-of-exile-2-patch-1-0-0-guide-summary",
+      "https://github.com/Lailloken/Exile-UI (Gebiets-IDs Akt 5/6, MIT)"
     ],
-    "releaseDate": "2026-12-11"
+    "releaseDate": "2026-12-11",
+    "gameVersion": "1.0"
   },
   "acts": [
     {
@@ -211,6 +213,17 @@
             }
           ],
           "areaId": "G1_15"
+        },
+        {
+          "name": "Root Hollow",
+          "areaId": "G1_10",
+          "areaLevel": 10,
+          "optional": true,
+          "waypoint": false,
+          "steps": [
+            "Optionales Nebengebiet (nicht nötig für die Kampagne)"
+          ],
+          "rewards": []
         }
       ],
       "townAreaId": "G1_town"
@@ -929,7 +942,10 @@
             "Weiter zu Heart of the Tribe"
           ],
           "areaId": "G4_11_1a",
-          "group": "ngakanu"
+          "group": "ngakanu",
+          "altAreaIds": [
+            "G4_11_1b"
+          ]
         },
         {
           "name": "Heart of the Tribe",
@@ -940,6 +956,17 @@
           ],
           "areaId": "G4_11_2",
           "group": "ngakanu"
+        },
+        {
+          "name": "Plunder's Point",
+          "areaId": "G4_13",
+          "areaLevel": null,
+          "optional": true,
+          "waypoint": false,
+          "steps": [
+            "Optionales Gebiet (nicht nötig für die Kampagne)"
+          ],
+          "rewards": []
         }
       ],
       "townAreaId": "G4_town",
@@ -959,7 +986,8 @@
           "waypoint": true,
           "steps": [
             "Odyg töten"
-          ]
+          ],
+          "areaId": "G5_1"
         },
         {
           "name": "Slums of Theopolis",
@@ -967,7 +995,8 @@
           "waypoint": false,
           "steps": [
             "Ursea töten"
-          ]
+          ],
+          "areaId": "G5_2"
         },
         {
           "name": "The Cisterns",
@@ -983,7 +1012,8 @@
               "value": "+5% max. Leben",
               "source": "Mysterious Vial"
             }
-          ]
+          ],
+          "areaId": "G5_3_1"
         },
         {
           "name": "Plaza of Patrons",
@@ -991,7 +1021,8 @@
           "waypoint": true,
           "steps": [
             "Profane Colossus töten"
-          ]
+          ],
+          "areaId": "G5_5"
         },
         {
           "name": "The Grand Arena",
@@ -1006,7 +1037,8 @@
               "value": "+2 Passivpunkte",
               "source": "Thrax"
             }
-          ]
+          ],
+          "areaId": "G5_6"
         },
         {
           "name": "Eternal Pantheon",
@@ -1014,7 +1046,8 @@
           "waypoint": true,
           "steps": [
             "Phanos töten"
-          ]
+          ],
+          "areaId": "G5_7"
         },
         {
           "name": "The Hallowed Tombs",
@@ -1022,7 +1055,8 @@
           "waypoint": true,
           "steps": [
             "Caelus töten"
-          ]
+          ],
+          "areaId": "G5_8_1"
         },
         {
           "name": "Gardens of Cecilia",
@@ -1030,7 +1064,8 @@
           "waypoint": true,
           "steps": [
             "Durchlaufen"
-          ]
+          ],
+          "areaId": "G5_9"
         },
         {
           "name": "Fallen Estates",
@@ -1038,7 +1073,8 @@
           "waypoint": true,
           "steps": [
             "Weiter zu Crypt und Estate"
-          ]
+          ],
+          "areaId": "G5_10"
         },
         {
           "name": "Blighted Crypt",
@@ -1053,7 +1089,8 @@
               "value": "+40 Spirit",
               "source": "Gemcrust Skull"
             }
-          ]
+          ],
+          "areaId": "G5_8_2"
         },
         {
           "name": "Estate of the High Templar",
@@ -1070,7 +1107,8 @@
               "source": "Bibliotheksbuch",
               "verified": false
             }
-          ]
+          ],
+          "areaId": "G5_11"
         },
         {
           "name": "The Undercroft",
@@ -1078,7 +1116,8 @@
           "waypoint": true,
           "steps": [
             "Rafe im Makeshift Prison befreien (Hinweise zu Crypt und Den)"
-          ]
+          ],
+          "areaId": "G5_12"
         },
         {
           "name": "Den of Pleasure",
@@ -1093,7 +1132,8 @@
               "value": "+2 Passivpunkte",
               "source": "Armando"
             }
-          ]
+          ],
+          "areaId": "G5_4"
         },
         {
           "name": "Cradle of the Nine",
@@ -1101,7 +1141,8 @@
           "waypoint": true,
           "steps": [
             "Paulius töten"
-          ]
+          ],
+          "areaId": "G5_13"
         },
         {
           "name": "The Procession Hall",
@@ -1109,7 +1150,8 @@
           "waypoint": true,
           "steps": [
             "Nero töten"
-          ]
+          ],
+          "areaId": "G5_14"
         },
         {
           "name": "Noble Terraces",
@@ -1117,7 +1159,8 @@
           "waypoint": true,
           "steps": [
             "Magnus töten"
-          ]
+          ],
+          "areaId": "G5_15"
         },
         {
           "name": "Square of the Saviour",
@@ -1125,7 +1168,8 @@
           "waypoint": true,
           "steps": [
             "Lumerius töten (Akt-Boss)"
-          ]
+          ],
+          "areaId": "G5_16"
         }
       ],
       "openQuestions": [
@@ -1146,7 +1190,8 @@
           "waypoint": true,
           "steps": [
             "Hub: von hier in die drei Träume"
-          ]
+          ],
+          "areaId": "G6_1"
         },
         {
           "name": "Asala's Dream",
@@ -1154,7 +1199,8 @@
           "waypoint": true,
           "steps": [
             "Asala besiegen (Saving the Sekhema)"
-          ]
+          ],
+          "areaId": "G6_2"
         },
         {
           "name": "Doryani's Dream",
@@ -1162,7 +1208,8 @@
           "waypoint": true,
           "steps": [
             "Doryani besiegen (Saving the Thaumaturge)"
-          ]
+          ],
+          "areaId": "G6_3"
         },
         {
           "name": "Tavakai's Dream",
@@ -1170,7 +1217,8 @@
           "waypoint": true,
           "steps": [
             "Tavakai besiegen (Saving the Chieftain)"
-          ]
+          ],
+          "areaId": "G6_4"
         },
         {
           "name": "Oriana's Dream",
@@ -1185,7 +1233,8 @@
               "value": "+2 Passivpunkte",
               "source": "Oriana"
             }
-          ]
+          ],
+          "areaId": "G6_5"
         },
         {
           "name": "Domain of the Beast",
@@ -1193,7 +1242,8 @@
           "waypoint": true,
           "steps": [
             "Weiter zum Nexus"
-          ]
+          ],
+          "areaId": "G6_6_1"
         },
         {
           "name": "Nexus of Nightmare",
@@ -1208,7 +1258,8 @@
               "value": "+2 Passivpunkte",
               "source": "The Beast"
             }
-          ]
+          ],
+          "areaId": "G6_6_2"
         }
       ],
       "townAreaId": "G6_town"

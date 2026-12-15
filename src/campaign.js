@@ -6,6 +6,12 @@ function normalize(name) {
   return String(name).toLowerCase().replace(/^the /, '').replace(/[^a-z0-9]/g, '');
 }
 
+// Area ids are compared case-insensitively. Some ids are logged with a
+// trailing underscore (e.g. "c_G3_16_", noted by Exile UI), which is dropped.
+function areaKey(id) {
+  return String(id).toLowerCase().replace(/_+$/, '');
+}
+
 class Campaign {
   constructor(data) {
     this.data = data;
@@ -14,13 +20,15 @@ class Campaign {
     this.byAreaId = new Map(); // area id from Client.txt -> {act, index}
     this.townIds = new Map(); // town area id -> act number
     this.evidence = new Map(); // speaker -> [{ rewardId, text }]
+    this.rewards = []; // [{ id, act, index, key, type }]
     for (const act of data.acts) {
       this.towns.set(normalize(act.town), act.act);
-      if (act.townAreaId) this.townIds.set(act.townAreaId, act.act);
+      if (act.townAreaId) this.townIds.set(areaKey(act.townAreaId), act.act);
       act.zones.forEach((zone, index) => {
-        if (zone.areaId) this.byAreaId.set(zone.areaId, { act: act.act, index });
-        for (const alt of zone.altAreaIds || []) this.byAreaId.set(alt, { act: act.act, index });
+        if (zone.areaId) this.byAreaId.set(areaKey(zone.areaId), { act: act.act, index });
+        for (const alt of zone.altAreaIds || []) this.byAreaId.set(areaKey(alt), { act: act.act, index });
         (zone.rewards || []).forEach((r, i) => {
+          this.rewards.push({ id: `${act.act}-${index}-${i}`, act: act.act, index, key: `${act.act}-${index}`, type: r.type });
           if (!r.evidence) return;
           // evidence: { kind: 'fight' | 'dialog', all: [{ speaker, text? }] }
           // 'fight' = boss talked (hint only), 'dialog' = quest dialogue that
@@ -61,11 +69,13 @@ class Campaign {
   }
 
   findByAreaId(areaId) {
-    return (areaId && this.byAreaId.get(areaId)) || null;
+    if (!areaId) return null;
+    const k = areaKey(areaId);
+    return this.byAreaId.get(k) || this.byAreaId.get(k.replace(/^c_/, '')) || null;
   }
 
   findTownByAreaId(areaId) {
-    const act = areaId ? this.townIds.get(areaId) : undefined;
+    const act = areaId ? this.townIds.get(areaKey(areaId)) : undefined;
     return act == null ? null : act;
   }
 
@@ -94,13 +104,20 @@ class Campaign {
   }
 }
 
-// Full XP when the area level is within 3 + floor(charLevel / 16).
+// XP multiplier in Path of Exile 2, community formula as used by Exile UI
+// (MIT, github.com/Lailloken/Exile-UI, formula credited to GuyThatDies):
+//  - area level above you: no penalty up to 3 + floor(level / 16) levels
+//  - area level below you: penalty starts right away (no safe zone)
+//  - multiplier = ((L + 5) / (L + 5 + d^2.5))^1.3, at least 1 %
+// Towns and hideouts give no XP, so they are not rated.
 function xpBand(charLevel, areaLevel) {
   if (charLevel == null || areaLevel == null) return null;
   const range = 3 + Math.floor(charLevel / 16);
-  const diff = charLevel - areaLevel;
-  if (Math.abs(diff) <= range) return { status: 'ok', diff, range };
-  return { status: diff > 0 ? 'overleveled' : 'underleveled', diff, range };
+  const diff = charLevel - areaLevel; // > 0: you are above the area
+  const excess = diff > 0 ? diff : Math.max(0, -diff - range);
+  const multi = Math.max(0.01, Math.pow((charLevel + 5) / (charLevel + 5 + Math.pow(excess, 2.5)), 1.3));
+  const pct = Math.round(multi * 100);
+  return { status: excess === 0 ? 'ok' : diff > 0 ? 'over' : 'under', diff, range, excess, pct, maxArea: charLevel + range };
 }
 
 module.exports = { Campaign, xpBand, normalize };

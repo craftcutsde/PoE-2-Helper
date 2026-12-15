@@ -20,6 +20,7 @@
     </header>
 
     <div id="status" class="status hidden"></div>
+    <div id="reminder" class="reminder hidden"><span id="reminderText"></span><button id="btnReminderOk" title="Verstanden">OK</button></div>
 
     <main id="guide">
       <div id="actBar" class="act-bar"></div>
@@ -46,9 +47,11 @@
         <summary id="missedSummary"></summary>
         <ul id="missedList" class="rewards"></ul>
       </details>
+      <div id="logRewards" class="hint"></div>
       <div class="nav">
         <button id="btnPrev" title="Vorheriges Kapitel (Strg+Alt+←)">◀</button>
         <button id="btnFollow" title="Zum aktuellen Kapitel">● aktuell</button>
+        <button id="btnCompact" class="icon" title="Kompakt: nur Schritte der aktuellen Zone">▤</button>
         <button id="btnNext" title="Nächstes Kapitel (Strg+Alt+→)">▶</button>
       </div>
     </main>
@@ -60,6 +63,7 @@
       <button id="btnChooseLog">Datei auswählen…</button>
       <label for="opacity">Deckkraft</label>
       <input id="opacity" type="range" min="0.3" max="1" step="0.05">
+      <label class="check"><input id="autoHide" type="checkbox"> Ausblenden, wenn das Spiel nicht im Vordergrund ist</label>
       <label>Hotkeys</label>
       <ul class="hotkeys">
         <li><kbd>Strg+Alt+H</kbd> ein-/ausblenden</li>

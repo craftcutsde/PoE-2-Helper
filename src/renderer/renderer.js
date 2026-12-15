@@ -10,15 +10,20 @@ let lastZoneKey = null;
 const flat = []; // [{act, index, zone, actData}]
 const byKey = new Map(); // "act-index" -> flat entry
 
-// Full XP while the area level is within 3 + floor(level / 16) of your
-// level. Outside of it the classic Path of Exile curve applies (approximation).
+// XP multiplier in Path of Exile 2, community formula as used by Exile UI
+// (MIT, github.com/Lailloken/Exile-UI, formula credited to GuyThatDies):
+//  - area level above you: no penalty up to 3 + floor(level / 16) levels
+//  - area level below you: penalty starts right away (no safe zone)
+//  - multiplier = ((L + 5) / (L + 5 + d^2.5))^1.3, at least 1 %
+// Towns and hideouts give no XP, so they are not rated.
 function xpBand(charLevel, areaLevel) {
   if (charLevel == null || areaLevel == null) return null;
   const range = 3 + Math.floor(charLevel / 16);
-  const diff = charLevel - areaLevel;
-  const excess = Math.max(0, Math.abs(diff) - range);
-  const pct = excess === 0 ? 100 : Math.round(100 * Math.pow((range + 5) / (range + 5 + Math.pow(excess, 2.5)), 1.5));
-  return { status: excess === 0 ? 'ok' : diff > 0 ? 'over' : 'under', diff, range, excess, pct };
+  const diff = charLevel - areaLevel; // > 0: you are above the area
+  const excess = diff > 0 ? diff : Math.max(0, -diff - range);
+  const multi = Math.max(0.01, Math.pow((charLevel + 5) / (charLevel + 5 + Math.pow(excess, 2.5)), 1.3));
+  const pct = Math.round(multi * 100);
+  return { status: excess === 0 ? 'ok' : diff > 0 ? 'over' : 'under', diff, range, excess, pct, maxArea: charLevel + range };
 }
 
 function rewardId(act, index, i) {
@@ -37,6 +42,11 @@ function isRewardDone(id) {
 function isConfirmed(id) {
   const ch = state && state.snapshot && state.snapshot.character;
   return !!(ch && ch.confirmed && ch.confirmed.includes(id));
+}
+
+function receivedFor(id) {
+  const ch = state && state.snapshot && state.snapshot.character;
+  return ch && ch.received ? ch.received.find((r) => r.rewardId === id) : null;
 }
 
 function hasEvidence(id) {
@@ -66,9 +76,49 @@ function rewardItem(r, id, done, character, showZone) {
   cb.addEventListener('change', () => window.helper.setReward(character, id, cb.checked));
   const span = el('span', {}, (r.verified === false ? '⚠️ ' : '') + r.value + ' ');
   span.appendChild(el('span', { class: 'src' }, showZone ? `(${showZone})` : `(${r.source})`));
-  if (done && isConfirmed(id) && state.progress.rewards[id] !== true) span.appendChild(el('span', { class: 'evidence ok', title: 'Quest-Dialog in deinem Log gefunden.' }, ' ✓ aus Log'));
+  if (done && isConfirmed(id) && state.progress.rewards[id] !== true) {
+    const rec = receivedFor(id);
+    const title = rec ? `Im Log: "You have received …" (${rec.text}) in ${rec.where}.` : 'Quest-Dialog in deinem Log gefunden.';
+    span.appendChild(el('span', { class: 'evidence ok', title }, ' ✓ aus Log'));
+  }
   if (!done && hasEvidence(id)) span.appendChild(el('span', { class: 'evidence', title: 'Der Bosskampf steht in deinem Log. Bitte prüfen und abhaken.' }, ' Kampf erkannt'));
   li.append(cb, span);
+  return li;
+}
+
+// Step type icon and coloured highlights (bosses, rewards, quest items),
+// idea from poe2leveling.com / PoE2 Leveling Tracker; text is our own.
+const STEP_TYPES = [
+  [/töten|besiegen/i, '⚔', 'Kampf'],
+  [/\+\d|Passivpunkt|Spirit|Resistenz|Aszendenz/i, '★', 'Belohnung'],
+  [/Wegpunkt|Portal/i, '◎', 'Wegpunkt/Portal'],
+  [/sprechen|beschwören|befreien|^[A-Z][\w' ]+: /, '💬', 'NPC'],
+  [/^(Weiter|Zurück|Zum|Zur|Kurz)\b|→/, '➜', 'Weg'],
+];
+const HIGHLIGHT = new RegExp(
+  [
+    "(\\(\\+[^)]*\\)|\\+\\d+[^,;)]*)", // rewards
+    "((?:[A-Z][\\w'-]*(?:,? (?:the |of the |of |in the )?[A-Z][\\w'-]*)*)(?= töten))", // boss before "töten"
+    "((?:[A-Z][\\w'-]* )*(?:Key|Coin|Map Piece|Skull|Vial|Potion|Ingots|Spikes|Fin|Letter|Lute|Cores?|Seals?|Venom|Busts?|Büsten|Book|Buch))", // items
+  ].join('|'),
+  'g'
+);
+
+function stepItem(text) {
+  const li = el('li', {});
+  const type = STEP_TYPES.find(([re]) => re.test(text));
+  li.appendChild(el('span', { class: 'ico', title: type ? type[2] : '' }, type ? type[1] : '•'));
+  const body = el('span', {});
+  let last = 0;
+  for (const m of text.matchAll(HIGHLIGHT)) {
+    if (m.index > last) body.appendChild(document.createTextNode(text.slice(last, m.index)));
+    if (m[2] && /^(Monster|Alle|Boss)$/.test(m[2])) continue;
+    const cls = m[1] ? 't-reward' : m[2] ? 't-boss' : 't-item';
+    body.appendChild(el('span', { class: cls }, m[0]));
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) body.appendChild(document.createTextNode(text.slice(last)));
+  li.appendChild(body);
   return li;
 }
 
@@ -92,9 +142,18 @@ function render() {
   } else if (!ch) {
     st.textContent = 'Noch kein eigener Charakter im Log gefunden. Steig einmal im Level auf und verteile den Punkt, dann erkenne ich ihn.';
     st.classList.remove('hidden');
+  } else if (state.versionWarning) {
+    st.textContent = '⚠️ ' + state.versionWarning;
+    st.classList.remove('hidden');
   } else {
     st.classList.add('hidden');
   }
+
+  // reminder pop-up
+  $('reminder').classList.toggle('hidden', !state.reminder);
+  $('reminderText').textContent = state.reminder ? state.reminder.text : '';
+  document.body.classList.toggle('compact', !!state.compact);
+  $('btnCompact').classList.toggle('on', !!state.compact);
 
   // characters
   const sel = $('charSelect');
@@ -143,10 +202,11 @@ function render() {
   xb.className = 'badge';
   xb.textContent = '';
   if (band) {
-    xb.title = `Volle XP bis ±${band.range} Level um dein Level (Zone ${zoneLevel}, du ${ch.level}).`;
-    if (band.status === 'ok') { xb.textContent = `volle XP (±${band.range})`; xb.classList.add('ok'); }
-    else if (band.status === 'under') { xb.textContent = `${band.excess} Lvl unter Grenze · ~${band.pct}% XP`; xb.classList.add('bad'); }
-    else { xb.textContent = `${band.excess} Lvl über Grenze · ~${band.pct}% XP`; xb.classList.add('warn'); }
+    xb.title = `Volle XP, solange das Gebiet ${ch.level} bis ${band.maxArea} ist. Bist du über dem Gebietslevel, sinkt die XP sofort (Community-Formel, Näherung). Gebiet ${zoneLevel}, du ${ch.level}.`;
+    if (cz && cz.town != null && rv && !rv.inZone) { /* town: no XP */ }
+    else if (band.status === 'ok') { xb.textContent = 'volle XP'; xb.classList.add('ok'); }
+    else if (band.status === 'under') { xb.textContent = `${band.excess} Lvl zu niedrig · ~${band.pct}% XP`; xb.classList.add('bad'); }
+    else { xb.textContent = `${band.excess} Lvl drüber · ~${band.pct}% XP`; xb.classList.add(band.pct >= 85 ? 'ok' : 'warn'); }
   }
 
   let hint = '';
@@ -158,7 +218,8 @@ function render() {
 
   const steps = $('steps');
   steps.innerHTML = '';
-  for (const s of chap.steps) steps.appendChild(el('li', {}, s));
+  steps.className = 'steps typed';
+  for (const s of chap.steps) steps.appendChild(stepItem(s));
 
   const rewards = $('rewards');
   rewards.innerHTML = '';
@@ -240,7 +301,20 @@ function render() {
   $('missedSummary').textContent = `Frühere Akte: ${count} Belohnung(en) nicht abgehakt`;
   $('missedBox').classList.toggle('none', count === 0);
 
+  // rewards seen in the log ("You have received ...")
+  const rec = (ch && ch.received) || [];
+  const lr = $('logRewards');
+  lr.textContent = '';
+  if (rec.length) {
+    const pts = rec.filter((r) => /Passivpunkte/.test(r.text)).length * 2;
+    const loose = rec.filter((r) => !r.rewardId);
+    lr.textContent = `Laut Log erhalten: ${pts} Passivpunkte aus Quests` +
+      (loose.length ? `. Nicht zuordenbar: ${loose.map((r) => `${r.text} (${r.where || '?'})`).join(', ')}` : '');
+    lr.title = rec.map((r) => `${r.text} in ${r.where || '?'}`).join('\n');
+  }
+
   // settings
+  if (document.activeElement !== $('autoHide')) $('autoHide').checked = state.autoHide;
   $('logPath').textContent = state.logPath || 'nicht gefunden';
   if (document.activeElement !== $('opacity')) $('opacity').value = state.opacity;
 }
@@ -280,6 +354,9 @@ async function init() {
   $('btnPrev').addEventListener('click', () => nav(-1));
   $('btnNext').addEventListener('click', () => nav(1));
   $('btnFollow').addEventListener('click', () => { manualChapter = null; render(); });
+  $('btnReminderOk').addEventListener('click', () => window.helper.dismissReminder());
+  $('btnCompact').addEventListener('click', () => window.helper.setCompact(!(state && state.compact)));
+  $('autoHide').addEventListener('change', (e) => window.helper.setAutoHide(e.target.checked));
   $('btnLock').addEventListener('click', () => window.helper.toggleClickThrough());
   $('btnMin').addEventListener('click', () => window.helper.minimize());
   $('btnClose').addEventListener('click', () => window.helper.quit());

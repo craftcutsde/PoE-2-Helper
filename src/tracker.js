@@ -23,11 +23,13 @@ class Tracker {
     this.lastAreaId = null;
     this.currentZone = null; // { name, areaLevel, pos|null, town:act|null }
     this.observedLevels = {}; // "act-index" -> area level last seen in the log
+    this.focused = null; // game window focus from [WINDOW] lines (null = unknown)
+    this.gameVersion = null; // from "User agent: PoE poe2_production/tags/<v>"
   }
 
   _char(name) {
     if (!this.characters.has(name)) {
-      this.characters.set(name, { name, className: null, level: 1, visited: new Set(), furthest: null, levelUps: 0, allocs: 0, lastDate: null, evidence: new Set(), confirmed: new Set(), parts: new Map(), history: [] });
+      this.characters.set(name, { name, className: null, level: 1, visited: new Set(), furthest: null, levelUps: 0, allocs: 0, lastDate: null, evidence: new Set(), confirmed: new Set(), parts: new Map(), history: [], received: [] });
     }
     return this.characters.get(name);
   }
@@ -46,7 +48,30 @@ class Tracker {
     return -1;
   }
 
+  // A "You have received ..." line: find the reward it belongs to. Only
+  // rewards of the same act, of a matching type and in a zone the character
+  // has been to are candidates. A reward in the zone you are standing in
+  // wins; otherwise it must be the only candidate, else it stays unassigned.
+  _resolveReceived(char, r) {
+    const types = r.kind === 'passive' ? ['passive'] : [r.kind, 'choice'];
+    const taken = new Set(char.received.map((x) => x.rewardId).filter(Boolean));
+    const open = this.campaign.rewards.filter(
+      (w) => w.act === r.act && types.includes(w.type) && !taken.has(w.id) && !char.confirmed.has(w.id)
+    );
+    const here = open.filter((w) => w.key === r.key);
+    if (here.length === 1) return here[0].id;
+    const visited = open.filter((w) => char.visited.has(w.key));
+    return visited.length === 1 ? visited[0].id : null;
+  }
+
   _assign(char, item) {
+    if (item.received) {
+      const r = item.received;
+      const rewardId = r.act != null ? this._resolveReceived(char, r) : null;
+      char.received.push({ text: r.text, where: r.where, act: r.act, rewardId });
+      if (rewardId) char.confirmed.add(rewardId);
+      return;
+    }
     if (item.town != null) {
       if (char.history[char.history.length - 1] !== 'town') char.history.push('town');
       return;
@@ -105,6 +130,7 @@ class Tracker {
         char.confirmed = new Set();
         char.parts = new Map();
         char.history = [];
+        char.received = [];
       }
       char.level = ev.level;
       if (ev.date) char.lastDate = ev.date;
@@ -125,6 +151,28 @@ class Tracker {
         return true;
       }
       return false;
+    }
+    if (ev.type === 'focus') {
+      const changed = this.focused !== ev.focused;
+      this.focused = ev.focused;
+      return changed;
+    }
+    if (ev.type === 'version') {
+      this.gameVersion = ev.version;
+      return false;
+    }
+    if (ev.type === 'reward') {
+      const z = this.currentZone;
+      const act = z ? (z.pos ? z.pos.act : z.town != null ? z.town : this.lastPos ? this.lastPos.act : null) : null;
+      const key = z && z.pos ? `${z.pos.act}-${z.pos.index}` : null;
+      const item = { received: { kind: ev.kind, text: ev.text, act, key, where: z ? z.name : null } };
+      if (ev.character && this.characters.has(ev.character)) {
+        this._flushTo(this.activeName);
+        this._assign(this._char(ev.character), item);
+      } else {
+        this.pending.push(item);
+      }
+      return true;
     }
     if (ev.type === 'dialogue') {
       // Boss/NPC lines that only appear in a reward fight count as evidence.
@@ -178,11 +226,13 @@ class Tracker {
       activeName: this.activeName,
       characters: own.map((c) => ({ name: c.name, className: c.className, level: c.level })),
       character: char
-        ? { name: char.name, className: char.className, level: char.level, furthest: char.furthest, visited: [...char.visited], evidence: [...char.evidence], confirmed: [...char.confirmed], history: char.history.slice() }
+        ? { name: char.name, className: char.className, level: char.level, furthest: char.furthest, visited: [...char.visited], evidence: [...char.evidence], confirmed: [...char.confirmed], history: char.history.slice(), received: char.received.slice() }
         : null,
       currentZone: this.currentZone,
       observedLevels: this.observedLevels,
       lastPos: this.lastPos || null,
+      focused: this.focused,
+      gameVersion: this.gameVersion,
     };
   }
 }

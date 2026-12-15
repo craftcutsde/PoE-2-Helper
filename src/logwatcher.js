@@ -4,7 +4,7 @@ const fs = require('fs');
 const readline = require('readline');
 const { parseLine } = require('./logparser');
 
-const RELEVANT = /Generating level|\[SCENE\]|You have entered|is now level|Successfully allocated passive|\[INFO Client \d+\] [^\[:]{1,60}: /;
+const RELEVANT = /Generating level|\[SCENE\]|You have entered|is now level|Successfully allocated passive|received|\[WINDOW\]|User agent: PoE|\[INFO Client \d+\] [^\[:]{1,60}: /;
 
 // Common install locations of Path of Exile 2 on Windows.
 function candidateLogPaths() {
@@ -26,8 +26,31 @@ function candidateLogPaths() {
   return out;
 }
 
+// Steam libraries listed in Steam's libraryfolders.vdf (idea from
+// wraeclastXP, MIT, github.com/matthewloverton/wraeclastXP).
+function steamLibraryLogPaths() {
+  const vdfs = [
+    'C:\\Program Files (x86)\\Steam\\steamapps\\libraryfolders.vdf',
+    'C:\\Program Files\\Steam\\steamapps\\libraryfolders.vdf',
+  ];
+  const out = [];
+  for (const vdf of vdfs) {
+    let text;
+    try {
+      text = fs.readFileSync(vdf, 'utf8');
+    } catch (_) {
+      continue;
+    }
+    for (const m of text.matchAll(/"path"\s+"([^"]+)"/g)) {
+      const lib = m[1].replace(/\\\\/g, '\\');
+      out.push(`${lib}\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt`);
+    }
+  }
+  return out;
+}
+
 function findLogFile() {
-  for (const p of candidateLogPaths()) {
+  for (const p of [...steamLibraryLogPaths(), ...candidateLogPaths()]) {
     try {
       if (fs.statSync(p).isFile()) return p;
     } catch (_) {
@@ -108,4 +131,4 @@ class Tail {
   }
 }
 
-module.exports = { findLogFile, replay, Tail, candidateLogPaths };
+module.exports = { findLogFile, replay, Tail, candidateLogPaths, steamLibraryLogPaths };

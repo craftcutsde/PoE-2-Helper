@@ -1,0 +1,62 @@
+[
+  {
+    "id": "boss-act1",
+    "zone": "Ogham Manor",
+    "text": "Akt-Boss Count Geonor voraus: Tränke, Resistenzen und Ausrüstung prüfen. Offene Belohnungen in Akt 1 siehe Liste."
+  },
+  {
+    "id": "boss-act2",
+    "zone": "Dreadnought",
+    "text": "Akt-Boss Jamanra, the Abomination voraus: Tränke, Resistenzen und Ausrüstung prüfen. Offene Belohnungen in Akt 2 siehe Liste."
+  },
+  {
+    "id": "boss-act3",
+    "zone": "The Black Chambers",
+    "text": "Akt-Boss Doryani voraus: Tränke, Resistenzen und Ausrüstung prüfen. Offene Belohnungen in Akt 3 siehe Liste."
+  },
+  {
+    "id": "boss-act4",
+    "zone": "Heart of the Tribe",
+    "text": "Akt-Boss Tavakai voraus: Tränke, Resistenzen und Ausrüstung prüfen. Offene Belohnungen in Akt 4 siehe Liste."
+  },
+  {
+    "id": "boss-act5",
+    "zone": "Square of the Saviour",
+    "text": "Akt-Boss Lumerius voraus: Tränke, Resistenzen und Ausrüstung prüfen. Offene Belohnungen in Akt 5 siehe Liste."
+  },
+  {
+    "id": "boss-act6",
+    "zone": "Nexus of Nightmare",
+    "text": "Akt-Boss The Beast voraus: Tränke, Resistenzen und Ausrüstung prüfen. Offene Belohnungen in Akt 6 siehe Liste."
+  },
+  {
+    "id": "lvl10",
+    "level": 10,
+    "text": "Level 10: Build mit Mobalytics vergleichen, Ausrüstung, Gems und Resistenzen prüfen."
+  },
+  {
+    "id": "lvl20",
+    "level": 20,
+    "text": "Level 20: Build mit Mobalytics vergleichen, Ausrüstung, Gems und Resistenzen prüfen."
+  },
+  {
+    "id": "lvl30",
+    "level": 30,
+    "text": "Level 30: Build mit Mobalytics vergleichen, Ausrüstung, Gems und Resistenzen prüfen."
+  },
+  {
+    "id": "lvl40",
+    "level": 40,
+    "text": "Level 40: Build mit Mobalytics vergleichen, Ausrüstung, Gems und Resistenzen prüfen."
+  },
+  {
+    "id": "lvl50",
+    "level": 50,
+    "text": "Level 50: Build mit Mobalytics vergleichen, Ausrüstung, Gems und Resistenzen prüfen."
+  },
+  {
+    "id": "lvl60",
+    "level": 60,
+    "text": "Level 60: Build mit Mobalytics vergleichen, Ausrüstung, Gems und Resistenzen prüfen."
+  }
+]

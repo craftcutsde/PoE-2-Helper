@@ -40,8 +40,12 @@ test('finds zones, ignores "The" and case', () => {
 
 test('xp band', () => {
   assert.strictEqual(xpBand(20, 22).status, 'ok');
-  assert.strictEqual(xpBand(20, 25).status, 'underleveled');
-  assert.strictEqual(xpBand(40, 33).status, 'overleveled');
+  assert.strictEqual(xpBand(20, 25).status, 'under');
+  assert.strictEqual(xpBand(40, 33).status, 'over');
+  // Above the area there is no safe zone (examples from the tool comparison).
+  assert.strictEqual(xpBand(30, 26).pct, 43);
+  assert.strictEqual(xpBand(20, 26).pct, 77);
+  assert.strictEqual(xpBand(45, 48).pct, 100);
 });
 
 test('tracker reconstructs progress per character', () => {
@@ -183,4 +187,44 @@ test('quest dialogue confirms a reward only when all parts are seen', () => {
   tr.handle(parseLine(`${T} Rakiata: Tasalio smiles upon your fluidity.`));
   tr.flush();
   assert.deepStrictEqual(tr.snapshot().character.confirmed, [id]);
+});
+
+test('reward, focus and version lines are parsed', () => {
+  assert.deepStrictEqual(parseLine(`${T} : You have received 2 Passive Skill Points.`), { type: 'reward', kind: 'passive', amount: 2, text: '+2 Passivpunkte' });
+  assert.strictEqual(parseLine(`${T} : You have received 2 Weapon Set Passive Skill Points.`), null);
+  assert.deepStrictEqual(parseLine(`${T} : Main has received +10% to [Resistances|Cold Resistance].`), { type: 'reward', kind: 'resistance', character: 'Main', text: '+10% to Cold Resistance' });
+  assert.deepStrictEqual(parseLine(`${T} [WINDOW] Lost focus`), { type: 'focus', focused: false });
+  assert.deepStrictEqual(parseLine(`${T} [HTTP2] User agent: PoE poe2_production/tags/1.0.0b Windows x64`), { type: 'version', version: '1.0.0b' });
+});
+
+test('area ids match case-insensitively and without a trailing underscore', () => {
+  assert.deepStrictEqual(campaign.findByAreaId('g5_8_2'), campaign.findByAreaId('G5_8_2'));
+  assert.ok(campaign.findByAreaId('c_G3_16_'));
+  assert.ok(campaign.findByAreaId('G4_11_1b'));
+});
+
+test('"You have received" passive points are matched to the quest', () => {
+  const tr = new Tracker(campaign);
+  const zone = (id, lvl, name) => [`${D} Generating level ${lvl} area "${id}" with seed 1`, `${T} [SCENE] Set Source [${name}]`];
+  const got = `${T} : You have received 2 Passive Skill Points.`;
+  const lines = [
+    ...own('Main', 'Witch', 2, 10),
+    ...zone('G1_11', 10, 'Hunting Grounds'),
+    got, // in the zone of the reward
+    ...zone('G1_13_1', 12, 'Ogham Farmlands'),
+    ...zone('G1_town', 15, 'Clearfell Encampment'),
+    got, // in town: Ogham Farmlands is the only open passive reward you visited
+    ...zone('G3_16', 44, 'Aggorat'),
+    ...zone('G3_3', 34, 'Jungle Ruins'),
+    ...zone('G3_town', 44, 'Ziggurat Encampment'),
+    got, // two candidates (Jungle Ruins, Aggorat): not assigned
+  ];
+  for (const l of lines) tr.handle(parseLine(l));
+  tr.flush();
+  const c = tr.snapshot().character;
+  const id = (act, name) => `${act}-${data.acts[act - 1].zones.findIndex((z) => z.name === name)}-0`;
+  assert.ok(c.confirmed.includes(id(1, 'Hunting Grounds')));
+  assert.ok(c.confirmed.includes(id(1, 'Ogham Farmlands')));
+  assert.strictEqual(c.received.length, 3);
+  assert.strictEqual(c.received[2].rewardId, null);
 });
