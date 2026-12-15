@@ -220,7 +220,7 @@ function checkReminders(initial) {
 // ---------- window ----------
 function createWindow() {
   const { workArea } = screen.getPrimaryDisplay();
-  const b = settings.bounds || { width: 380, height: 520, x: workArea.x + workArea.width - 400, y: workArea.y + 80 };
+  const b = settings.bounds || { width: 360, height: 600, x: workArea.x + workArea.width - 380, y: workArea.y + 80 };
   win = new BrowserWindow({
     ...b,
     minWidth: 260,
@@ -365,6 +365,10 @@ if (!app.requestSingleInstanceLock()) {
     if (process.env.POE2H_SCREENSHOT) {
       // Development aid: capture the window once and exit.
       setTimeout(async () => {
+        if (process.env.POE2H_EVAL) {
+          await win.webContents.executeJavaScript(process.env.POE2H_EVAL);
+          await new Promise((r) => setTimeout(r, 500));
+        }
         try { console.log('[dom]', await win.webContents.executeJavaScript("window.__err || document.getElementById('guide').innerText.slice(0,800)")); } catch (e) { console.log('[dom-err]', e.message); }
         const img = await win.webContents.capturePage();
         fs.writeFileSync(process.env.POE2H_SCREENSHOT, img.toPNG());

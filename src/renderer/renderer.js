@@ -68,21 +68,26 @@ function el(tag, attrs = {}, text) {
   return e;
 }
 
-function rewardItem(r, id, done, character, showZone) {
-  const li = el('li', done ? { class: 'done' } : {});
-  const cb = el('input', { type: 'checkbox' });
-  cb.checked = done;
-  cb.disabled = !character;
-  cb.addEventListener('change', () => window.helper.setReward(character, id, cb.checked));
-  const span = el('span', {}, (r.verified === false ? '⚠️ ' : '') + r.value + ' ');
-  span.appendChild(el('span', { class: 'src' }, showZone ? `(${showZone})` : `(${r.source})`));
-  if (done && isConfirmed(id) && state.progress.rewards[id] !== true) {
+function rewardItem(r, id, done, character, showZone, here) {
+  const li = el('li', {});
+  const btn = el('button', { class: 'rbtn' + (done ? ' done' : '') + (here ? ' here' : '') });
+  btn.disabled = !character;
+  btn.title = character ? (done ? 'Klicken: wieder als offen markieren' : 'Klicken: als erledigt abhaken') : '';
+  btn.addEventListener('click', () => window.helper.setReward(character, id, !done));
+  btn.appendChild(el('span', { class: 'box' }, done ? '☑' : '☐'));
+  const val = el('span', { class: 'val' }, (r.verified === false ? '⚠ ' : '') + r.value + ' ');
+  val.appendChild(el('span', { class: 'src' }, showZone ? showZone : r.source));
+  btn.appendChild(val);
+  const explicit = state.progress.rewards[id];
+  if (done && explicit === true) btn.appendChild(el('span', { class: 'pill green' }, '✓ manuell'));
+  else if (done) {
     const rec = receivedFor(id);
-    const title = rec ? `Im Log: "You have received …" (${rec.text}) in ${rec.where}.` : 'Quest-Dialog in deinem Log gefunden.';
-    span.appendChild(el('span', { class: 'evidence ok', title }, ' ✓ aus Log'));
-  }
-  if (!done && hasEvidence(id)) span.appendChild(el('span', { class: 'evidence', title: 'Der Bosskampf steht in deinem Log. Bitte prüfen und abhaken.' }, ' Kampf erkannt'));
-  li.append(cb, span);
+    const title = rec ? `Im Log: "You have received …" (${rec.text}) in ${rec.where}.` : 'Abschluss-Dialog in deinem Log gefunden.';
+    btn.appendChild(el('span', { class: 'pill green', title }, '✓ aus Log'));
+  } else if (hasEvidence(id)) {
+    btn.appendChild(el('span', { class: 'pill orange', title: 'Der Bosskampf steht in deinem Log. Bitte prüfen und abhaken.' }, 'Kampf erkannt'));
+  } else btn.appendChild(el('span', { class: 'pill' }, 'Offen'));
+  li.appendChild(btn);
   return li;
 }
 
@@ -104,21 +109,27 @@ const HIGHLIGHT = new RegExp(
   'g'
 );
 
-function stepItem(text) {
-  const li = el('li', {});
-  const type = STEP_TYPES.find(([re]) => re.test(text));
-  li.appendChild(el('span', { class: 'ico', title: type ? type[2] : '' }, type ? type[1] : '•'));
-  const body = el('span', {});
+function isBossStep(text) {
+  const m = text.match(/((?:[A-Z][\w'-]*(?:,? (?:the |of the |of |in the )?[A-Z][\w'-]*)*)) töten/);
+  return m && !/^(Monster|Alle|Boss)$/.test(m[1]) ? m[1] : null;
+}
+
+function stepItem(text, n) {
+  const boss = isBossStep(text);
+  const li = el('li', boss ? { class: 'boss' } : {});
+  li.appendChild(el('span', { class: 'num' }, String(n)));
+  const body = el('span', { class: 'txt' });
   let last = 0;
   for (const m of text.matchAll(HIGHLIGHT)) {
-    if (m.index > last) body.appendChild(document.createTextNode(text.slice(last, m.index)));
     if (m[2] && /^(Monster|Alle|Boss)$/.test(m[2])) continue;
+    if (m.index > last) body.appendChild(document.createTextNode(text.slice(last, m.index)));
     const cls = m[1] ? 't-reward' : m[2] ? 't-boss' : 't-item';
     body.appendChild(el('span', { class: cls }, m[0]));
     last = m.index + m[0].length;
   }
   if (last < text.length) body.appendChild(document.createTextNode(text.slice(last)));
   li.appendChild(body);
+  if (boss) li.appendChild(el('span', { class: 'tag' }, 'Boss'));
   return li;
 }
 
@@ -158,13 +169,15 @@ function render() {
   // characters
   const sel = $('charSelect');
   sel.innerHTML = '';
-  sel.appendChild(el('option', { value: '' }, snap && snap.activeName ? `Aktiv: ${snap.activeName}` : '– Charakter –'));
+  sel.appendChild(el('option', { value: '' }, snap && snap.activeName ? `(${snap.activeName})` : '– Charakter –'));
   for (const c of (snap && snap.characters) || []) {
     const o = el('option', { value: c.name }, `${c.name} (${c.level})`);
     if (state.selectedChar === c.name) o.selected = true;
     sel.appendChild(o);
   }
+  $('charClass').textContent = ch ? ch.className || ch.name : '';
   $('charLevel').textContent = ch ? `Lvl ${ch.level}` : '';
+  $('footerRight').textContent = snap && snap.gameVersion ? `PoE ${snap.gameVersion}` : '';
   $('btnLock').textContent = state.clickThrough ? '🔒' : '🔓';
   document.body.classList.toggle('clickthrough', state.clickThrough);
 
@@ -188,29 +201,41 @@ function render() {
   // act bar
   const actChapters = chapters.map((c, i) => ({ c, i })).filter(({ c }) => c.act === chap.act);
   const pos = actChapters.findIndex(({ i }) => i === ci) + 1;
-  $('actBar').innerHTML = '';
-  $('actBar').append(el('b', {}, `Akt ${actData.act}`), document.createTextNode(side ? ' · Nebengebiet' : ` · ${pos}/${actChapters.length}`));
-  $('actBar').title = `Kapitel ${pos} von ${actChapters.length} · Akt-Boss: ${actData.finalBoss}`;
+  $('actBar').textContent = `Akt ${actData.act}`;
+  $('actBar').title = `Akt-Boss: ${actData.finalBoss}`;
+  $('stepCount').textContent = side ? 'Nebengebiet' : `Kapitel ${pos}/${actChapters.length}`;
+  $('btnFollow').classList.toggle('hidden', manualChapter == null);
 
   // chapter card
-  $('zoneName').textContent = zone.name + (!side && entered[ci] ? ' ✓' : '');
+  $('zoneName').textContent = zone.name;
+  $('zoneName').title = !side && entered[ci] ? 'Kapitel schon betreten' : '';
   const zoneLevel = levelOf(entry);
-  $('zoneLevel').textContent = `Gebiet ${zoneLevel}`;
+  $('zoneLevel').innerHTML = '';
+  $('zoneLevel').append(document.createTextNode('Gebiet Lvl '), el('b', {}, String(zoneLevel)));
   $('zoneLevel').title = zoneLevel !== zone.areaLevel ? 'Gebiets-Level aus deinem Log' : 'Gebiets-Level laut Guide';
   const band = ch ? xpBand(ch.level, zoneLevel) : null;
-  const xb = $('xpBadge');
-  xb.className = 'badge';
-  xb.textContent = '';
+  const lp = $('lvlPill');
+  const xr = $('xpRow');
+  lp.className = 'pill lvl';
+  xr.className = 'xp-row';
+  lp.textContent = ch ? `${ch.level} / ${zoneLevel}` : '';
+  xr.textContent = '';
   if (band) {
-    xb.title = `Volle XP, solange das Gebiet ${ch.level} bis ${band.maxArea} ist. Bist du über dem Gebietslevel, sinkt die XP sofort (Community-Formel, Näherung). Gebiet ${zoneLevel}, du ${ch.level}.`;
-    if (cz && cz.town != null && rv && !rv.inZone) { /* town: no XP */ }
-    else if (band.status === 'ok') { xb.textContent = 'volle XP'; xb.classList.add('ok'); }
-    else if (band.status === 'under') { xb.textContent = `${band.excess} Lvl zu niedrig · ~${band.pct}% XP`; xb.classList.add('bad'); }
-    else { xb.textContent = `${band.excess} Lvl drüber · ~${band.pct}% XP`; xb.classList.add(band.pct >= 85 ? 'ok' : 'warn'); }
+    const title = `Volle XP, solange das Gebiet ${ch.level} bis ${band.maxArea} ist. Bist du über dem Gebietslevel, sinkt die XP sofort (Community-Formel, Näherung).`;
+    lp.title = xr.title = title;
+    let cls;
+    let text;
+    if (cz && cz.town != null && rv && !rv.inZone) { cls = 'town'; text = '✦ In der Stadt gibt es keine XP.'; }
+    else if (band.status === 'ok') { cls = 'ok'; text = '✦ Volle XP in diesem Gebiet'; }
+    else if (band.status === 'under') { cls = 'bad'; text = `⚠ ${band.excess} Lvl unter der Grenze · ~${100 - band.pct}% XP-Malus`; }
+    else { cls = band.pct >= 85 ? 'ok' : 'warn'; text = `${band.pct >= 85 ? '✦' : '⚠'} ${band.excess} Lvl über dem Gebiet · ~${100 - band.pct}% XP-Malus`; }
+    xr.classList.add(cls);
+    xr.textContent = text;
+    lp.classList.add(cls === 'town' ? 'ok' : cls);
   }
 
   let hint = '';
-  if (manualChapter != null) hint = 'Manuelle Ansicht. "● aktuell" springt zurück.';
+  if (manualChapter != null) hint = 'Manuelle Ansicht.';
   else if (rv && !rv.inZone && cz && cz.town != null) hint = `Du bist in ${cz.name}. Als Nächstes:`;
   else if (rv && !rv.inZone && cz) hint = `Du bist in ${cz.name}. Als Nächstes:`;
   else if (side) hint = 'Nebengebiet (kein eigenes Kapitel der Route).';
@@ -219,8 +244,7 @@ function render() {
 
   const steps = $('steps');
   steps.innerHTML = '';
-  steps.className = 'steps typed';
-  for (const s of chap.steps) steps.appendChild(stepItem(s));
+  chap.steps.forEach((t, i) => steps.appendChild(stepItem(t, i + 1)));
 
   const rewards = $('rewards');
   rewards.innerHTML = '';
@@ -229,22 +253,33 @@ function render() {
     const id = rewardId(entry.act, entry.index, i);
     rewards.appendChild(rewardItem(r, id, isRewardDone(id), character));
   });
+  $('rewardBlock').classList.toggle('hidden', !(zone.rewards || []).length);
 
   // next chapters
   const nz = $('nextZone');
   nz.innerHTML = '';
-  const nextList = (manualChapter != null ? [ci + 1, ci + 2].filter((k) => k < chapters.length) : (rv && rv.next) || []).slice(0, 2);
-  if (nextList.length) {
-    nz.appendChild(document.createTextNode('Danach: '));
-    nextList.forEach((k, j) => {
-      const e = entryFor(k);
-      if (j) nz.appendChild(document.createTextNode(' → '));
-      nz.appendChild(el('b', {}, chapters[k].zone));
-      if (e) nz.appendChild(document.createTextNode(` (${levelOf(e)})`));
-    });
-  } else {
-    nz.textContent = 'Kampagne abgeschlossen. Weiter in der Ziggurat Refuge (Endgame).';
-  }
+  const nextList = (manualChapter != null ? [ci + 1, ci + 2].filter((k) => k < chapters.length) : (rv && rv.next) || []).slice(0, 3);
+  nextList.forEach((k, j) => {
+    const e = entryFor(k);
+    const li = el('li', {});
+    li.appendChild(el('span', { class: 'n' }, `${j + 1}.`));
+    li.appendChild(el('span', { class: 'name' }, chapters[k].zone));
+    if (e) li.appendChild(el('span', { class: 'lv' }, `Lvl ${levelOf(e)}`));
+    // What makes this stop important: an open reward, else a boss.
+    let pill = null;
+    if (e) {
+      const open = (e.zone.rewards || []).find((r, i) => !isRewardDone(rewardId(e.act, e.index, i)));
+      if (open) pill = el('span', { class: 'pill amber', title: open.value }, open.value);
+    }
+    if (!pill) {
+      const boss = chapters[k].steps.map(isBossStep).find(Boolean);
+      if (boss) pill = el('span', { class: 'pill red', title: boss }, `Boss: ${boss}`);
+    }
+    if (pill) li.appendChild(pill);
+    li.addEventListener('click', () => { manualChapter = k; render(); });
+    nz.appendChild(li);
+  });
+  if (!nextList.length) nz.appendChild(el('li', { class: 'done-all' }, 'Kampagne abgeschlossen. Weiter in der Ziggurat Refuge (Endgame).'));
 
   // skipped chapters (route order), most relevant first
   const skippedBox = $('skippedBox');
@@ -259,7 +294,8 @@ function render() {
     li.addEventListener('click', () => { manualChapter = k; render(); });
     sl.appendChild(li);
   }
-  $('skippedSummary').textContent = `⚠ ${skipped.length} Kapitel übersprungen`;
+  $('skippedSummary').textContent = 'Übersprungene Kapitel';
+  $('skippedPill').textContent = `${skipped.length}`;
   skippedBox.classList.toggle('hidden', skipped.length === 0);
 
   // checklist for the act of the shown chapter
@@ -275,14 +311,15 @@ function render() {
       const done = isRewardDone(id);
       actTotal++;
       if (!done) { actOpen++; if (hasEvidence(id)) actLikely++; }
-      const li = rewardItem(r, id, done, character, f.zone.name);
-      if (f === entry) li.classList.add('here');
+      const li = rewardItem(r, id, done, character, f.zone.name, f === entry);
       actList.appendChild(li);
     });
   });
   $('actSummary').textContent = actOpen
-    ? `Akt ${entry.act}: ${actOpen} von ${actTotal} Belohnungen offen` + (actLikely ? ` (${actLikely}× Kampf erkannt)` : '')
-    : `Akt ${entry.act}: alle Belohnungen erledigt ✓`;
+    ? `Akt ${entry.act} Checkliste: noch ${actOpen} von ${actTotal} offen`
+    : `Akt ${entry.act} Checkliste: alles erledigt`;
+  $('actPill').textContent = actOpen ? `${actOpen} offen` + (actLikely ? ` · ${actLikely} Kampf` : '') : 'fertig';
+  $('actPill').className = 'pill ' + (actOpen ? 'amber' : 'green');
   $('actBox').classList.toggle('ok', actOpen === 0);
 
   // rewards from earlier acts that are not ticked
@@ -299,7 +336,7 @@ function render() {
       }
     });
   });
-  $('missedSummary').textContent = `Frühere Akte: ${count} Belohnung${count === 1 ? '' : 'en'} offen`;
+  $('missedSummary').textContent = `Offene Punkte aus früheren Akten (${count})`;
   $('missedBox').classList.toggle('empty', count === 0);
 
   // rewards seen in the log ("You have received ...")
