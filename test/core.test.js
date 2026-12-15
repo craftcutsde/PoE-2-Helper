@@ -167,3 +167,20 @@ test('boss dialogue is evidence, observed area level is kept', () => {
   const prison = campaign.findByAreaId('G4_5_1');
   assert.strictEqual(snap.observedLevels[`${prison.act}-${prison.index}`], 48);
 });
+
+test('quest dialogue confirms a reward only when all parts are seen', () => {
+  const tr = new Tracker(campaign);
+  const halls = campaign.findByAreaId('G4_4_2');
+  const id = `${halls.act}-${halls.index}-0`;
+  const lines = [
+    ...own('Main', 'Witch', 2, 47),
+    `${T} Kaom: Ngamahu smiles upon your strength.`,
+    `${T} Maata: The forest smiles upon your bravery.`,
+  ];
+  for (const l of lines) tr.handle(parseLine(l));
+  tr.flush();
+  assert.deepStrictEqual(tr.snapshot().character.confirmed, []);
+  tr.handle(parseLine(`${T} Rakiata: Tasalio smiles upon your fluidity.`));
+  tr.flush();
+  assert.deepStrictEqual(tr.snapshot().character.confirmed, [id]);
+});

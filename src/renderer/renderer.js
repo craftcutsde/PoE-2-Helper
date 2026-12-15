@@ -26,10 +26,18 @@ function rewardId(act, index, i) {
   return `${act}-${index}-${i}`;
 }
 
-// A reward only counts as done when you ticked it. Nothing is assumed.
-// Boss dialogue seen in the log is shown as a hint ("Kampf erkannt").
+// A reward counts as done when you ticked it, or when a quest dialogue that
+// only appears on completion is in the log ("aus Log"). Nothing is assumed
+// from zone progress. Boss fights in the log are only a hint.
 function isRewardDone(id) {
-  return !!(state && state.progress.rewards[id] === true);
+  const explicit = state && state.progress.rewards[id];
+  if (explicit === true || explicit === false) return explicit;
+  return isConfirmed(id);
+}
+
+function isConfirmed(id) {
+  const ch = state && state.snapshot && state.snapshot.character;
+  return !!(ch && ch.confirmed && ch.confirmed.includes(id));
 }
 
 function hasEvidence(id) {
@@ -111,6 +119,7 @@ function rewardItem(r, id, done, character, showZone) {
   cb.addEventListener('change', () => window.helper.setReward(character, id, cb.checked));
   const span = el('span', {}, (r.verified === false ? '⚠️ ' : '') + r.value + ' ');
   span.appendChild(el('span', { class: 'src' }, showZone ? `(${showZone})` : `(${r.source})`));
+  if (done && isConfirmed(id) && state.progress.rewards[id] !== true) span.appendChild(el('span', { class: 'evidence ok', title: 'Quest-Dialog in deinem Log gefunden.' }, ' ✓ aus Log'));
   if (!done && hasEvidence(id)) span.appendChild(el('span', { class: 'evidence', title: 'Der Bosskampf steht in deinem Log. Bitte prüfen und abhaken.' }, ' Kampf erkannt'));
   li.append(cb, span);
   return li;

@@ -22,9 +22,15 @@ class Campaign {
         for (const alt of zone.altAreaIds || []) this.byAreaId.set(alt, { act: act.act, index });
         (zone.rewards || []).forEach((r, i) => {
           if (!r.evidence) return;
-          const list = this.evidence.get(r.evidence.speaker) || [];
-          list.push({ rewardId: `${act.act}-${index}-${i}`, text: r.evidence.text || null });
-          this.evidence.set(r.evidence.speaker, list);
+          // evidence: { kind: 'fight' | 'dialog', all: [{ speaker, text? }] }
+          // 'fight' = boss talked (hint only), 'dialog' = quest dialogue that
+          // only appears when the reward was earned. All parts must be seen.
+          const parts = r.evidence.all;
+          parts.forEach((part, k) => {
+            const list = this.evidence.get(part.speaker) || [];
+            list.push({ rewardId: `${act.act}-${index}-${i}`, text: part.text || null, part: k, parts: parts.length, kind: r.evidence.kind });
+            this.evidence.set(part.speaker, list);
+          });
         });
         const key = normalize(zone.name);
         if (!this.byName.has(key)) this.byName.set(key, []);

@@ -44,7 +44,12 @@
               "value": "+10% Kälte",
               "source": "Beira",
               "evidence": {
-                "speaker": "Beira of the Rotten Pack"
+                "kind": "fight",
+                "all": [
+                  {
+                    "speaker": "Beira of the Rotten Pack"
+                  }
+                ]
               }
             }
           ],
@@ -145,7 +150,12 @@
               "value": "+30 Spirit",
               "source": "King in the Mists",
               "evidence": {
-                "speaker": "The King in the Mists"
+                "kind": "fight",
+                "all": [
+                  {
+                    "speaker": "The King in the Mists"
+                  }
+                ]
               }
             }
           ],
@@ -274,7 +284,12 @@
               "value": "+2 Passivpunkte",
               "source": "Kabala",
               "evidence": {
-                "speaker": "Kabala, Constrictor Queen"
+                "kind": "fight",
+                "all": [
+                  {
+                    "speaker": "Kabala, Constrictor Queen"
+                  }
+                ]
               }
             }
           ],
@@ -490,7 +505,12 @@
               "value": "+10% Feuer",
               "source": "Blackjaw",
               "evidence": {
-                "speaker": "BlackJaw"
+                "kind": "fight",
+                "all": [
+                  {
+                    "speaker": "BlackJaw"
+                  }
+                ]
               }
             }
           ],
@@ -552,7 +572,12 @@
               "value": "+30 Spirit",
               "source": "Ignagduk",
               "evidence": {
-                "speaker": "Ignagduk, the Bog Witch"
+                "kind": "fight",
+                "all": [
+                  {
+                    "speaker": "Ignagduk, the Bog Witch"
+                  }
+                ]
               }
             }
           ],
@@ -793,7 +818,24 @@
             {
               "type": "choice",
               "value": "3x Wahl: +5 Attribut oder +5% Resistenz",
-              "source": "Tattoos"
+              "source": "Tattoos",
+              "evidence": {
+                "kind": "dialog",
+                "all": [
+                  {
+                    "speaker": "Kaom",
+                    "text": "Ngamahu smiles upon your strength"
+                  },
+                  {
+                    "speaker": "Maata",
+                    "text": "The forest smiles upon your bravery"
+                  },
+                  {
+                    "speaker": "Rakiata",
+                    "text": "Tasalio smiles upon your fluidity"
+                  }
+                ]
+              }
             }
           ],
           "areaId": "G4_4_2",
@@ -815,8 +857,13 @@
               "value": "+2 Passivpunkte",
               "source": "Trial of the Ancestors",
               "evidence": {
-                "speaker": "Yama The White",
-                "text": "You are worthy"
+                "kind": "fight",
+                "all": [
+                  {
+                    "speaker": "Yama The White",
+                    "text": "You are worthy"
+                  }
+                ]
               }
             }
           ],

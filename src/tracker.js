@@ -27,7 +27,7 @@ class Tracker {
 
   _char(name) {
     if (!this.characters.has(name)) {
-      this.characters.set(name, { name, className: null, level: 1, visited: new Set(), furthest: null, levelUps: 0, allocs: 0, lastDate: null, evidence: new Set() });
+      this.characters.set(name, { name, className: null, level: 1, visited: new Set(), furthest: null, levelUps: 0, allocs: 0, lastDate: null, evidence: new Set(), confirmed: new Set(), parts: new Map() });
     }
     return this.characters.get(name);
   }
@@ -48,7 +48,10 @@ class Tracker {
 
   _assign(char, item) {
     if (item.rewardId) {
-      char.evidence.add(item.rewardId);
+      const seen = char.parts.get(item.rewardId) || new Set();
+      seen.add(item.part);
+      char.parts.set(item.rewardId, seen);
+      if (seen.size >= item.parts) (item.kind === 'dialog' ? char.confirmed : char.evidence).add(item.rewardId);
       return;
     }
     const pos = item;
@@ -93,6 +96,8 @@ class Tracker {
         char.visited = new Set();
         char.furthest = null;
         char.evidence = new Set();
+        char.confirmed = new Set();
+        char.parts = new Map();
       }
       char.level = ev.level;
       if (ev.date) char.lastDate = ev.date;
@@ -121,7 +126,7 @@ class Tracker {
       let changed = false;
       for (const h of hits) {
         if (h.text && !ev.text.includes(h.text)) continue;
-        this.pending.push({ rewardId: h.rewardId });
+        this.pending.push({ rewardId: h.rewardId, part: h.part, parts: h.parts, kind: h.kind });
         changed = true;
       }
       return changed;
@@ -164,7 +169,7 @@ class Tracker {
       activeName: this.activeName,
       characters: own.map((c) => ({ name: c.name, className: c.className, level: c.level })),
       character: char
-        ? { name: char.name, className: char.className, level: char.level, furthest: char.furthest, visited: [...char.visited], evidence: [...char.evidence] }
+        ? { name: char.name, className: char.className, level: char.level, furthest: char.furthest, visited: [...char.visited], evidence: [...char.evidence], confirmed: [...char.confirmed] }
         : null,
       currentZone: this.currentZone,
       observedLevels: this.observedLevels,

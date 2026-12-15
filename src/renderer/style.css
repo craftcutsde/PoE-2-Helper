@@ -64,3 +64,4 @@ body.clickthrough #app { border-color: transparent; }
 .actlist li.here span { color: var(--gold); }
 .missed.none { display: none; }
 .evidence { color: var(--warn); font-size: 11px; }
+.evidence.ok { color: var(--ok); }

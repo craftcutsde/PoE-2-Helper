@@ -1,7 +1,7 @@
 {
   "name": "poe2-helper",
   "productName": "PoE2-Helper",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Path of Exile 2 campaign leveling overlay",
   "main": "src/main.js",
   "private": true,
