@@ -11,12 +11,15 @@ function routeIndex(pos) {
   return pos ? flat.findIndex((f) => f.act === pos.act && f.index === pos.index) : -1;
 }
 
+// Full XP while the area level is within 3 + floor(level / 16) of your
+// level. Outside of it the classic Path of Exile curve applies (approximation).
 function xpBand(charLevel, areaLevel) {
   if (charLevel == null || areaLevel == null) return null;
   const range = 3 + Math.floor(charLevel / 16);
   const diff = charLevel - areaLevel;
-  if (Math.abs(diff) <= range) return { status: 'ok', diff };
-  return { status: diff > 0 ? 'over' : 'under', diff };
+  const excess = Math.max(0, Math.abs(diff) - range);
+  const pct = excess === 0 ? 100 : Math.round(100 * Math.pow((range + 5) / (range + 5 + Math.pow(excess, 2.5)), 1.5));
+  return { status: excess === 0 ? 'ok' : diff > 0 ? 'over' : 'under', diff, range, excess, pct };
 }
 
 function rewardId(act, index, i) {
@@ -165,9 +168,10 @@ function render() {
   const xb = $('xpBadge');
   xb.className = 'badge';
   if (band) {
-    if (band.status === 'ok') { xb.textContent = 'volle XP'; xb.classList.add('ok'); }
-    else if (band.status === 'under') { xb.textContent = `${-band.diff} Lvl zu niedrig`; xb.classList.add('bad'); }
-    else { xb.textContent = `${band.diff} Lvl zu hoch`; xb.classList.add('warn'); }
+    xb.title = `Volle XP bis ±${band.range} Level um dein Level (Zone ${zone.areaLevel}, du ${ch.level}).`;
+    if (band.status === 'ok') { xb.textContent = `volle XP (±${band.range})`; xb.classList.add('ok'); }
+    else if (band.status === 'under') { xb.textContent = `${band.excess} Lvl unter Grenze · ~${band.pct}% XP`; xb.classList.add('bad'); }
+    else { xb.textContent = `${band.excess} Lvl über Grenze · ~${band.pct}% XP`; xb.classList.add('warn'); }
   } else xb.textContent = '';
 
   let hint = '';
