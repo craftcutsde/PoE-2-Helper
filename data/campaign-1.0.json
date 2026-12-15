@@ -635,7 +635,19 @@
               "verified": false
             }
           ],
-          "areaId": "G4_1_1"
+          "areaId": "G4_1_1",
+          "required": true
+        },
+        {
+          "name": "Volcanic Warrens",
+          "waypoint": true,
+          "steps": [
+            "Krutog töten",
+            "Matiki aus dem Käfig befreien (nötig für Eye of Hinekora)"
+          ],
+          "areaId": "G4_1_2",
+          "areaLevel": 47,
+          "required": true
         },
         {
           "name": "Kedge Bay",
@@ -644,13 +656,15 @@
           "steps": [
             "Weiter nach Journey's End"
           ],
-          "areaId": "G4_2_1"
+          "areaId": "G4_2_1",
+          "required": true
         },
         {
           "name": "Journey's End",
           "areaLevel": 47,
           "waypoint": true,
           "steps": [
+            "Captain Hartlin töten",
             "Dark Mists: Omniphobia töten, Tujen"
           ],
           "rewards": [
@@ -660,7 +674,35 @@
               "source": "Dark Mists"
             }
           ],
-          "areaId": "G4_2_2"
+          "areaId": "G4_2_2",
+          "required": true
+        },
+        {
+          "name": "Abandoned Prison",
+          "areaLevel": 46,
+          "waypoint": true,
+          "steps": [
+            "Goddess of Justice Statue (verschlossene Kapelle)"
+          ],
+          "rewards": [
+            {
+              "type": "choice",
+              "value": "Wahl: 30% Leben- oder Mana-Erholung aus Flasks",
+              "source": "Goddess of Justice"
+            }
+          ],
+          "areaId": "G4_5_1",
+          "required": true
+        },
+        {
+          "name": "Solitary Confinement",
+          "waypoint": true,
+          "steps": [
+            "The Prisoner töten"
+          ],
+          "areaId": "G4_5_2",
+          "areaLevel": 47,
+          "required": true
         },
         {
           "name": "Whakapanu Island",
@@ -676,7 +718,29 @@
               "source": "Great White One"
             }
           ],
-          "areaId": "G4_3_1"
+          "areaId": "G4_3_1",
+          "optional": true
+        },
+        {
+          "name": "Singing Caverns",
+          "waypoint": true,
+          "steps": [
+            "Diamora töten",
+            "Danach auf dem Schiff mit Matiki reden (schaltet Eye of Hinekora frei)"
+          ],
+          "areaId": "G4_3_2",
+          "areaLevel": 47,
+          "required": true
+        },
+        {
+          "name": "Shrike Island",
+          "areaLevel": 46,
+          "waypoint": true,
+          "steps": [
+            "Scourge of the Skies töten"
+          ],
+          "areaId": "G4_7",
+          "required": true
         },
         {
           "name": "Eye of Hinekora",
@@ -692,7 +756,12 @@
               "source": "Navali's Rest"
             }
           ],
-          "areaId": "G4_4_1"
+          "areaId": "G4_4_1",
+          "required": true,
+          "requires": [
+            "Volcanic Warrens",
+            "Singing Caverns"
+          ]
         },
         {
           "name": "Halls of the Dead",
@@ -709,7 +778,11 @@
               "source": "Tattoos"
             }
           ],
-          "areaId": "G4_4_2"
+          "areaId": "G4_4_2",
+          "required": true,
+          "requires": [
+            "Eye of Hinekora"
+          ]
         },
         {
           "name": "Trial of the Ancestors",
@@ -725,41 +798,30 @@
               "source": "Trial of the Ancestors"
             }
           ],
-          "areaId": "G4_4_3"
-        },
-        {
-          "name": "Abandoned Prison",
-          "areaLevel": 46,
-          "waypoint": true,
-          "steps": [
-            "Goddess of Justice Statue (verschlossene Kapelle)"
-          ],
-          "rewards": [
-            {
-              "type": "choice",
-              "value": "Wahl: 30% Leben- oder Mana-Erholung aus Flasks",
-              "source": "Goddess of Justice"
-            }
-          ],
-          "areaId": "G4_5_1"
-        },
-        {
-          "name": "Shrike Island",
-          "areaLevel": 46,
-          "waypoint": true,
-          "steps": [
-            "Scourge of the Skies töten"
-          ],
-          "areaId": "G4_7"
+          "areaId": "G4_4_3",
+          "required": true,
+          "requires": [
+            "Halls of the Dead"
+          ]
         },
         {
           "name": "Arastas",
           "areaLevel": 52,
           "waypoint": true,
           "steps": [
+            "Torvian töten",
             "Weiter zur Excavation"
           ],
-          "areaId": "G4_8b"
+          "areaId": "G4_8b",
+          "requires": [
+            "Volcanic Warrens",
+            "Journey's End",
+            "Solitary Confinement",
+            "Singing Caverns",
+            "Shrike Island",
+            "Trial of the Ancestors"
+          ],
+          "requiresVerified": false
         },
         {
           "name": "The Excavation",
@@ -789,7 +851,9 @@
           "areaId": "G4_11_2"
         }
       ],
-      "townAreaId": "G4_town"
+      "townAreaId": "G4_town",
+      "hub": true,
+      "hubNote": "Inseln in beliebiger Reihenfolge (mit Makoru segeln). Arastas erst, wenn die Pflicht-Inseln erledigt sind."
     },
     {
       "act": 5,

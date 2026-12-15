@@ -17,7 +17,7 @@ html, body { margin: 0; height: 100%; background: transparent; color: var(--text
 #titlebar { -webkit-app-region: drag; display: flex; align-items: center; gap: 6px;
   padding: 6px 8px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,0.3); }
 #titlebar select, #titlebar button { -webkit-app-region: no-drag; }
-.logo { color: var(--gold); font-weight: 600; }
+.logo { color: var(--gold); font-weight: 600; white-space: nowrap; }
 .spacer { flex: 1; }
 select { background: #1d1914; color: var(--text); border: 1px solid var(--line); border-radius: 4px; max-width: 130px; }
 button { background: #2a241d; color: var(--text); border: 1px solid var(--line); border-radius: 4px;

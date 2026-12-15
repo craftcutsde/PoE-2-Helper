@@ -34,6 +34,30 @@ function isRewardDone(id, routeIdx, furthestIdx) {
   return visited && furthestIdx >= 0 && routeIdx < furthestIdx;
 }
 
+function isVisited(f) {
+  const ch = state && state.snapshot && state.snapshot.character;
+  return !!(ch && f && ch.visited.includes(`${f.act}-${f.index}`));
+}
+
+function missingRequirements(f) {
+  const reqs = f.zone.requires || [];
+  return reqs.filter((name) => !flat.some((g) => g.act === f.act && g.zone.name === name && isVisited(g)));
+}
+
+// Recommended next zone. Linear acts: simply the following zone.
+// Hub acts (Act 4 islands): the first required zone not yet visited whose
+// requirements are met, in recommended order.
+function nextIndex(idx) {
+  const f = flat[idx];
+  if (!f || !f.actData.hub) return idx + 1 < flat.length ? idx + 1 : -1;
+  const candidates = flat
+    .map((g, k) => ({ g, k }))
+    .filter(({ g, k }) => g.act === f.act && k !== idx && !g.zone.optional && !isVisited(g) && missingRequirements(g).length === 0);
+  if (candidates.length) return candidates[0].k;
+  const lastOfAct = flat.reduce((acc, g, k) => (g.act === f.act ? k : acc), -1);
+  return lastOfAct + 1 < flat.length ? lastOfAct + 1 : -1;
+}
+
 // Which zone should the guide show?
 function autoPos() {
   const snap = state && state.snapshot;
@@ -42,7 +66,14 @@ function autoPos() {
   const cz = snap.currentZone;
   const following = !state.selectedChar || state.selectedChar === snap.activeName;
   if (following && cz && cz.pos) return cz.pos;
-  if (ch && ch.furthest) return ch.furthest;
+  if (ch && ch.furthest) {
+    const fi = routeIndex(ch.furthest);
+    if (flat[fi] && flat[fi].actData.hub) {
+      const n = nextIndex(fi);
+      if (n >= 0) return { act: flat[n].act, index: flat[n].index };
+    }
+    return ch.furthest;
+  }
   return { act: 1, index: 0 };
 }
 
@@ -119,7 +150,7 @@ function render() {
     document.createTextNode(` · ${actData.town} · Akt-Boss: ${actData.finalBoss} · Ziel-Lvl ${actData.targetLevelAtBoss}`)
   );
 
-  $('zoneName').textContent = zone.name + (zone.optional ? ' (optional)' : '');
+  $('zoneName').textContent = zone.name + (zone.optional ? ' (optional)' : '') + (isVisited(entry) ? ' ✓' : '');
   $('zoneLevel').textContent = `Gebiet ${zone.areaLevel}`;
   const band = ch ? xpBand(ch.level, zone.areaLevel) : null;
   const xb = $('xpBadge');
@@ -135,6 +166,12 @@ function render() {
   else if (cz && cz.town != null) hint = `Du bist in der Stadt (${cz.name}). Angezeigt: deine weiteste Zone.`;
   else if (cz && !cz.pos) hint = `Aktuelle Zone „${cz.name}“ ist nicht in der Route. Angezeigt: deine weiteste Zone.`;
   else if (!waypointSafe(zone)) hint = 'Kein Wegpunkt in dieser Zone.';
+  const missingReq = missingRequirements(entry);
+  if (missingReq.length) {
+    hint = `Noch gesperrt. Vorher erledigen: ${missingReq.join(', ')}` + (zone.requiresVerified === false ? ' (Voraussetzung nicht sicher belegt)' : '');
+  } else if (actData.hub && !manualPos && cz && cz.town != null) {
+    hint = actData.hubNote;
+  }
   $('zoneHint').textContent = hint;
 
   const steps = $('steps');
@@ -148,7 +185,8 @@ function render() {
     rewards.appendChild(rewardItem(r, id, isRewardDone(id, idx, furthestIdx), character));
   });
 
-  const nxt = flat[idx + 1];
+  const ni = nextIndex(idx);
+  const nxt = ni >= 0 ? flat[ni] : null;
   $('nextZone').innerHTML = '';
   if (nxt) {
     $('nextZone').append(document.createTextNode('Als Nächstes: '), el('b', {}, nxt.zone.name), document.createTextNode(` (Gebiet ${nxt.zone.areaLevel})`));
@@ -179,7 +217,8 @@ function render() {
     : `Akt ${entry.act}: alles Wichtige erledigt ✓`;
   $('actBox').classList.toggle('complete', actOpen === 0);
   if (!manualPos && cz && cz.town != null && actOpen) {
-    $('zoneHint').textContent = `Du bist in der Stadt. In Akt ${entry.act} noch offen: ${openNames.join(', ')}`;
+    const base = actData.hub ? actData.hubNote + ' ' : 'Du bist in der Stadt. ';
+    $('zoneHint').textContent = `${base}In Akt ${entry.act} noch ${actOpen} Belohnung(en) offen (Liste unten).`;
   }
 
   // rewards from earlier acts that are not ticked
