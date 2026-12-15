@@ -1,0 +1,744 @@
+{
+  "meta": {
+    "source": "https://www.poe2way.com/act-guide (Akt 1-4, 1.0), pathofexile.gg + games.gg (Akt 5-6)",
+    "stand": "2026-12-15"
+  },
+  "acts": [
+    {
+      "act": 1,
+      "chapters": [
+        {
+          "zone": "Clearfell",
+          "steps": [
+            "In der Stadt kurz mit Renly sprechen",
+            "Beira of the Rotten Pack töten (+10% Kälte)",
+            "Weiter nach The Grelwood"
+          ]
+        },
+        {
+          "zone": "The Grelwood",
+          "steps": [
+            "Wegpunkt aktivieren",
+            "Weiter zur Red Vale (Eingang zum Grim Tangle merken)"
+          ]
+        },
+        {
+          "zone": "The Red Vale",
+          "steps": [
+            "Alle Obelisken aktivieren",
+            "Rust King töten, Questitems einsammeln",
+            "Portal in die Stadt: Runed Spikes von Renly",
+            "Wegpunkt zurück nach The Grelwood"
+          ]
+        },
+        {
+          "zone": "The Grelwood",
+          "steps": [
+            "Runic Seals aktivieren",
+            "Weiter zum Grim Tangle"
+          ]
+        },
+        {
+          "zone": "The Grim Tangle",
+          "steps": [
+            "Una beschwören und mit ihr sprechen",
+            "Weiter zum Cemetery of the Eternals"
+          ]
+        },
+        {
+          "zone": "Cemetery of the Eternals",
+          "steps": [
+            "Weiter zum Mausoleum of the Praetor (Tomb-Wegpunkt mitnehmen)"
+          ]
+        },
+        {
+          "zone": "Mausoleum of the Praetor",
+          "steps": [
+            "Draven töten, Schlüsselteil nehmen",
+            "Portal, Wegpunkt zum Cemetery"
+          ]
+        },
+        {
+          "zone": "Cemetery of the Eternals",
+          "steps": [
+            "Weiter zum Tomb of the Consort"
+          ]
+        },
+        {
+          "zone": "Tomb of the Consort",
+          "steps": [
+            "Asinia töten, Schlüsselteil nehmen",
+            "Portal, Wegpunkt zum Cemetery"
+          ]
+        },
+        {
+          "zone": "Cemetery of the Eternals",
+          "steps": [
+            "Am Memorial Gate Lachlann töten, Ring nehmen",
+            "Ring Una geben (Hooded One wird wiederbelebt)",
+            "Weiter zu den Hunting Grounds"
+          ]
+        },
+        {
+          "zone": "Hunting Grounds",
+          "steps": [
+            "The Crowbell töten (+2 Passivpunkte)",
+            "Weiter nach Freythorn (Farmlands-Wegpunkt mitnehmen)"
+          ]
+        },
+        {
+          "zone": "Freythorn",
+          "steps": [
+            "4 Ritual-Altäre anzünden",
+            "King in the Mists töten, Gembloom Skull benutzen (+30 Spirit)",
+            "Portal, mit Finn sprechen, Wegpunkt Ogham Farmlands"
+          ]
+        },
+        {
+          "zone": "Ogham Farmlands",
+          "steps": [
+            "Una's Lute finden, in der Stadt Una geben (+2 Passivpunkte)",
+            "Weiter nach Ogham Village"
+          ]
+        },
+        {
+          "zone": "Ogham Village",
+          "steps": [
+            "Blacksmith-Truhe: Blank Rune nehmen (Renly: Salvage Bench)",
+            "Executioner töten, Hebel am Schafott, mit Leitis sprechen",
+            "Weiter zu The Manor Ramparts"
+          ]
+        },
+        {
+          "zone": "The Manor Ramparts",
+          "steps": [
+            "Weiter zu Ogham Manor"
+          ]
+        },
+        {
+          "zone": "Ogham Manor",
+          "steps": [
+            "Candlemass töten (+20 Leben)",
+            "Count Geonor töten (Akt-Boss)",
+            "Portal, mit Hooded One sprechen → Akt 2"
+          ]
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "chapters": [
+        {
+          "zone": "Vastiri Outskirts",
+          "steps": [
+            "An der Wand entlang, Rathbreaker töten",
+            "Portal: Zarka, Asala; Wüstenkarte → Mawdun Quarry"
+          ]
+        },
+        {
+          "zone": "Mawdun Quarry",
+          "steps": [
+            "Weiter zur Mawdun Mine"
+          ]
+        },
+        {
+          "zone": "Mawdun Mine",
+          "steps": [
+            "Rudja töten, mit Risu sprechen",
+            "Portal, Risu, Karawane: alle NPCs; Karte → Traitor's Passage"
+          ]
+        },
+        {
+          "zone": "Traitor's Passage",
+          "steps": [
+            "Ancient Seal, Balbala töten (Barya für die Aszendenz)",
+            "Weiter zu The Halani Gates"
+          ]
+        },
+        {
+          "zone": "The Halani Gates",
+          "steps": [
+            "Asala beschwören, Jamanra besiegen",
+            "Portal, Zarka; Karte → Trial of the Sekhemas (Wegpunkt)"
+          ]
+        },
+        {
+          "zone": "Trial of the Sekhemas",
+          "steps": [
+            "Aszendenz-Prüfung machen (Aszendenz + 2 Punkte)",
+            "Portal; Karte → Keth"
+          ]
+        },
+        {
+          "zone": "Keth",
+          "steps": [
+            "Kabala töten (+2 Passivpunkte)",
+            "Schlangen jagen: Kabala Clan Relic",
+            "Weiter zu The Lost City"
+          ]
+        },
+        {
+          "zone": "The Lost City",
+          "steps": [
+            "Weiter zu Buried Shrines"
+          ]
+        },
+        {
+          "zone": "Buried Shrines",
+          "steps": [
+            "Heart of Keth, Azarian töten",
+            "Water Goddess: Essence of Water",
+            "Portal, Zarka; Karte → Mastodon Badlands"
+          ]
+        },
+        {
+          "zone": "Mastodon Badlands",
+          "steps": [
+            "Wölfe jagen: Sun Clan Relic (Alternative)",
+            "Weiter zu The Bone Pits"
+          ]
+        },
+        {
+          "zone": "The Bone Pits",
+          "steps": [
+            "Ekbab/Iktab töten, Mastodon Tusks",
+            "Portal, Zarka; Karte → Valley of the Titans"
+          ]
+        },
+        {
+          "zone": "Valley of the Titans",
+          "steps": [
+            "3 Ancient Seals aktivieren, Wegpunkt",
+            "Relikt am Medaillon einsetzen (+1 Charm-Slot)",
+            "Weiter zu The Titan Grotto"
+          ]
+        },
+        {
+          "zone": "The Titan Grotto",
+          "steps": [
+            "Zalmarath töten, Flame Ruby",
+            "Portal, Zarka, Horn am Bug; Karte → Deshar"
+          ]
+        },
+        {
+          "zone": "Deshar",
+          "steps": [
+            "Final Letter bei der toten Dekhara finden",
+            "Path of Mourning finden, Portal: Brief zu Shambrin (+2 Passivpunkte)"
+          ]
+        },
+        {
+          "zone": "Path of Mourning",
+          "steps": [
+            "Weiter zu The Spires of Deshar"
+          ]
+        },
+        {
+          "zone": "The Spires of Deshar",
+          "steps": [
+            "Sisters of Garukhan (+10% Blitz)",
+            "Tor Gul töten; Portal, Karte → Dreadnought"
+          ]
+        },
+        {
+          "zone": "Dreadnought",
+          "steps": [
+            "Jamanra, the Abomination töten (Akt-Boss)",
+            "Asala, Portal, Hooded One; Asala → Akt 3"
+          ]
+        }
+      ]
+    },
+    {
+      "act": 3,
+      "chapters": [
+        {
+          "zone": "Sandswept Marsh",
+          "steps": [
+            "Ziggurat Encampment finden",
+            "Weiter zu Jungle Ruins"
+          ]
+        },
+        {
+          "zone": "Jungle Ruins",
+          "steps": [
+            "Wegpunkt, Mighty Silverfist töten (+2 Passivpunkte)",
+            "Weiter zu The Venom Crypts"
+          ]
+        },
+        {
+          "zone": "The Venom Crypts",
+          "steps": [
+            "Corpse-snake Venom an einer Leiche finden",
+            "Portal: Servi (Wahl Stun/Ailment/Mana)",
+            "Wegpunkt Jungle Ruins"
+          ]
+        },
+        {
+          "zone": "Jungle Ruins",
+          "steps": [
+            "Weiter zu Infested Barrens"
+          ]
+        },
+        {
+          "zone": "Infested Barrens",
+          "steps": [
+            "Wegpunkt, Troubled Camp säubern",
+            "Weiter zu Chimeral Wetlands"
+          ]
+        },
+        {
+          "zone": "Chimeral Wetlands",
+          "steps": [
+            "Wegpunkt Temple of Chaos, Xyclucian töten (Ultimatum)",
+            "Weiter zu Jiquani's Machinarium"
+          ]
+        },
+        {
+          "zone": "The Temple of Chaos",
+          "steps": [
+            "Trial of Chaos (Aszendenz +2 Punkte)"
+          ]
+        },
+        {
+          "zone": "Jiquani's Machinarium",
+          "steps": [
+            "3 Small Soul Cores zum Altar (nicht sterben!)",
+            "Blackjaw töten (+10% Feuer)",
+            "Weiter zu Jiquani's Sanctum"
+          ]
+        },
+        {
+          "zone": "Jiquani's Sanctum",
+          "steps": [
+            "2 Medium Soul Cores, Generatoren, Zicoatl töten",
+            "Large Soul Core; Wegpunkt Jungle Ruins"
+          ]
+        },
+        {
+          "zone": "Jungle Ruins",
+          "steps": [
+            "Stone Altar aktivieren",
+            "Weiter zu The Matlan Waterways"
+          ]
+        },
+        {
+          "zone": "The Matlan Waterways",
+          "steps": [
+            "Kanal-Hebel betätigen",
+            "Weiter zu The Azak Bog"
+          ]
+        },
+        {
+          "zone": "The Azak Bog",
+          "steps": [
+            "Ignagduk töten, Skull benutzen (+30 Spirit)",
+            "Zurück zu The Matlan Waterways"
+          ]
+        },
+        {
+          "zone": "The Matlan Waterways",
+          "steps": [
+            "Restliche Hebel, großer Hebel am Ende",
+            "Portal, Treppe beim Brunnen, Alva",
+            "Weiter zu The Drowned City"
+          ]
+        },
+        {
+          "zone": "The Drowned City",
+          "steps": [
+            "Molten Vault: Boss töten, Oswald (Reforging Bench, optional)",
+            "Weiter zu Apex of Filth"
+          ]
+        },
+        {
+          "zone": "Apex of Filth",
+          "steps": [
+            "Queen of Filth töten, Temple Door Idol",
+            "Portal, Tür bei der Treppe → Temple of Kopec"
+          ]
+        },
+        {
+          "zone": "Temple of Kopec",
+          "steps": [
+            "Ketzuli töten, Alva, Podest",
+            "Portal, Portal in der Stadtmitte → Utzaal"
+          ]
+        },
+        {
+          "zone": "Utzaal",
+          "steps": [
+            "Vaal Goliaths: Sacrificial Heart",
+            "Viper Napuatzi töten, weiter zu Aggorat"
+          ]
+        },
+        {
+          "zone": "Aggorat",
+          "steps": [
+            "Altar: Dolch nehmen, Herz opfern (+2 Passivpunkte)",
+            "Weiter zu The Black Chambers"
+          ]
+        },
+        {
+          "zone": "The Black Chambers",
+          "steps": [
+            "Doryani töten (Akt-Boss)",
+            "Portal: Doryani, Alva → Kingsmarch"
+          ]
+        }
+      ]
+    },
+    {
+      "act": 4,
+      "hub": true,
+      "chapters": [
+        {
+          "zone": "Isle of Kin",
+          "steps": [
+            "In Kingsmarch: Doryani, Alva (Boat Charter), mit Makoru segeln",
+            "Flayed Sailor: Torn Map Piece → Dannig",
+            "Optional: Blind Beast (⚠️ +10% Blitz)",
+            "Weiter zu den Volcanic Warrens"
+          ],
+          "group": "kin"
+        },
+        {
+          "zone": "Volcanic Warrens",
+          "steps": [
+            "Krutog töten",
+            "Matiki befreien und mit ihr sprechen",
+            "Zurück zum Schiff → Eye of Hinekora"
+          ],
+          "group": "kin"
+        },
+        {
+          "zone": "Eye of Hinekora",
+          "steps": [
+            "Mit Matiki sprechen, Passage Well",
+            "3 Prüfungen, Silent Hall: Respekt zollen (+5% Mana)",
+            "Weiter zu Halls of the Dead"
+          ],
+          "group": "hinekora",
+          "requires": [
+            "kin"
+          ]
+        },
+        {
+          "zone": "Halls of the Dead",
+          "steps": [
+            "3 Prüfungen am Rand (Tattoos → Totem: Attribut/Resistenz)",
+            "Yama the White töten, Silver Coin",
+            "Weiter zur Trial of the Ancestors"
+          ],
+          "group": "hinekora"
+        },
+        {
+          "zone": "Trial of the Ancestors",
+          "steps": [
+            "Navali: Silver Coin geben (+2 Passivpunkte)",
+            "Zum Schiff, Makoru → Kedge Bay"
+          ],
+          "group": "hinekora"
+        },
+        {
+          "zone": "Kedge Bay",
+          "steps": [
+            "Dead Man's Chest: Ripped Map Piece → Dannig",
+            "Weiter nach Journey's End"
+          ],
+          "group": "kedge"
+        },
+        {
+          "zone": "Journey's End",
+          "steps": [
+            "Captain Hartlin töten, Verisium Ingots",
+            "Portal: Dannig → Verisium Spikes, Wegpunkt zurück"
+          ],
+          "group": "kedge"
+        },
+        {
+          "zone": "Journey's End",
+          "steps": [
+            "Tujen, dann Hartlin, Totem (Dark Mists, +2 Passivpunkte)",
+            "Portal: Tujen; Makoru → Whakapanu Island"
+          ],
+          "group": "kedge"
+        },
+        {
+          "zone": "Whakapanu Island",
+          "steps": [
+            "Great White One: Shark Fin → Kaimana (Kaom/Rakiata-Wahl)",
+            "Petrified Pirate: Frayed Map Piece → Dannig",
+            "Weiter zu den Singing Caverns"
+          ],
+          "group": "whakapanu"
+        },
+        {
+          "zone": "Singing Caverns",
+          "steps": [
+            "Diamora töten",
+            "Zum Schiff, Makoru → Abandoned Prison"
+          ],
+          "group": "whakapanu"
+        },
+        {
+          "zone": "Abandoned Prison",
+          "steps": [
+            "Monster töten bis Chapel Key",
+            "Kapelle: Goddess of Justice (Flask-Wahl)",
+            "Weiter nach Solitary Confinement"
+          ],
+          "group": "prison"
+        },
+        {
+          "zone": "Solitary Confinement",
+          "steps": [
+            "The Prisoner töten (unter 50%: 3x Ballista)",
+            "Zum Schiff, Makoru → Shrike Island"
+          ],
+          "group": "prison"
+        },
+        {
+          "zone": "Shrike Island",
+          "steps": [
+            "Corpse Nest: Ragged Map Piece → Dannig",
+            "Scourge of the Skies töten",
+            "Portal: Hooded One; Makoru → Arastas"
+          ],
+          "group": "shrike"
+        },
+        {
+          "zone": "Arastas",
+          "steps": [
+            "Missionary Lorandis, Gebäude durchqueren, Glocken",
+            "Torvian töten, weiter zur Excavation"
+          ],
+          "group": "arastas",
+          "requires": [
+            "kin",
+            "hinekora",
+            "kedge",
+            "whakapanu",
+            "prison",
+            "shrike"
+          ]
+        },
+        {
+          "zone": "The Excavation",
+          "steps": [
+            "Benedictus töten, Hooded One",
+            "Portal, Rhodri → Ngakanu"
+          ],
+          "group": "arastas"
+        },
+        {
+          "zone": "Ngakanu",
+          "steps": [
+            "Weiter zu Heart of the Tribe"
+          ],
+          "group": "ngakanu",
+          "requires": [
+            "arastas"
+          ]
+        },
+        {
+          "zone": "Heart of the Tribe",
+          "steps": [
+            "Tavakai töten (Akt-Boss)",
+            "Kingsmarch: Hooded One, Makoru → Akt 5"
+          ],
+          "group": "ngakanu"
+        }
+      ]
+    },
+    {
+      "act": 5,
+      "chapters": [
+        {
+          "zone": "Oriath Harbour",
+          "steps": [
+            "Hooded One, Cedrus befreien, Odyg töten → Hideaway",
+            "In der Hideaway: Elwynian (Restoring the Supply)"
+          ]
+        },
+        {
+          "zone": "Slums of Theopolis",
+          "steps": [
+            "Ursea töten, Eingang zu The Cisterns"
+          ]
+        },
+        {
+          "zone": "The Cisterns",
+          "steps": [
+            "Vermin Lord töten, Roach Nests am Wasserrad zerstören",
+            "Elwynian: Mysterious Vial (+5% Leben)"
+          ]
+        },
+        {
+          "zone": "Plaza of Patrons",
+          "steps": [
+            "Profane Colossus töten, Cedrus beschwören (Dear Veronica)",
+            "Abstecher in The Grand Arena"
+          ]
+        },
+        {
+          "zone": "The Grand Arena",
+          "steps": [
+            "Thrax töten, Veronica zu Cedrus/Elwynian, Buch (+2 Passivpunkte)"
+          ]
+        },
+        {
+          "zone": "Eternal Pantheon",
+          "steps": [
+            "Temple of Innocence: Cedrus, Hooded One, Innocence",
+            "Phanos töten"
+          ]
+        },
+        {
+          "zone": "The Hallowed Tombs",
+          "steps": [
+            "Caelus töten, Abstecher Blighted Crypt"
+          ]
+        },
+        {
+          "zone": "Blighted Crypt",
+          "steps": [
+            "Elwynian beschwören, Heart of the Blight töten",
+            "Gemcrust Skull (+40 Spirit), zurück zu Elwynian"
+          ]
+        },
+        {
+          "zone": "Gardens of Cecilia",
+          "steps": [
+            "Weiter zu Fallen Estates"
+          ]
+        },
+        {
+          "zone": "Fallen Estates",
+          "steps": [
+            "Cedrus und Elwynian beschwören",
+            "Weiter zum Estate of the High Templar"
+          ]
+        },
+        {
+          "zone": "Estate of the High Templar",
+          "steps": [
+            "4 Büsten auf die Sockel, Siro töten",
+            "⚠️ Bibliotheksbuch lesen (+5% Chaos?)"
+          ]
+        },
+        {
+          "zone": "Den of Pleasure",
+          "steps": [
+            "Armando töten (+2 Passivpunkte)"
+          ]
+        },
+        {
+          "zone": "The Undercroft",
+          "steps": [
+            "Rafe im Makeshift Prison",
+            "Weiter zu Cradle of the Nine"
+          ]
+        },
+        {
+          "zone": "Cradle of the Nine",
+          "steps": [
+            "Paulius töten, Innocence"
+          ]
+        },
+        {
+          "zone": "The Procession Hall",
+          "steps": [
+            "Nero töten"
+          ]
+        },
+        {
+          "zone": "Noble Terraces",
+          "steps": [
+            "Magnus töten"
+          ]
+        },
+        {
+          "zone": "Square of the Saviour",
+          "steps": [
+            "Lumerius töten (Akt-Boss)",
+            "Hooded One → Akt 6"
+          ]
+        }
+      ]
+    },
+    {
+      "act": 6,
+      "hub": true,
+      "chapters": [
+        {
+          "zone": "Corrupted Expanse",
+          "steps": [
+            "Hub: von hier in die drei Träume"
+          ],
+          "group": "expanse"
+        },
+        {
+          "zone": "Asala's Dream",
+          "steps": [
+            "Asala befreien"
+          ],
+          "group": "asala",
+          "requires": [
+            "expanse"
+          ]
+        },
+        {
+          "zone": "Doryani's Dream",
+          "steps": [
+            "Doryani befreien"
+          ],
+          "group": "doryani",
+          "requires": [
+            "expanse"
+          ]
+        },
+        {
+          "zone": "Tavakai's Dream",
+          "steps": [
+            "Tavakai befreien"
+          ],
+          "group": "tavakai",
+          "requires": [
+            "expanse"
+          ]
+        },
+        {
+          "zone": "Oriana's Dream",
+          "steps": [
+            "Oriana töten, Buch rechtsklicken (+2 Passivpunkte)"
+          ],
+          "group": "oriana",
+          "requires": [
+            "asala",
+            "doryani",
+            "tavakai"
+          ]
+        },
+        {
+          "zone": "Domain of the Beast",
+          "steps": [
+            "Weiter zum Nexus of Nightmare (Resistenzen cappen!)"
+          ],
+          "group": "beast",
+          "requires": [
+            "oriana"
+          ]
+        },
+        {
+          "zone": "Nexus of Nightmare",
+          "steps": [
+            "The Beast töten",
+            "Ziggurat Refuge: Doryani (+2 Passivpunkte, erster Waystone)"
+          ],
+          "group": "beast"
+        }
+      ]
+    }
+  ]
+}

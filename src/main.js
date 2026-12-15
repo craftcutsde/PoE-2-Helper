@@ -5,10 +5,46 @@ const fs = require('fs');
 const path = require('path');
 const { Campaign } = require('./campaign');
 const { Tracker } = require('./tracker');
+const { Route } = require('./route');
 const { findLogFile, replay, Tail } = require('./logwatcher');
 
 const campaignData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'campaign-1.0.json'), 'utf8'));
 const campaign = new Campaign(campaignData);
+const routeData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'route-1.0.json'), 'utf8'));
+const route = new Route(routeData, campaign);
+
+// Route view for the renderer: where you are in the chapter list.
+function routeView(snap) {
+  const ch = snap && snap.character;
+  if (!ch) return null;
+  const prog = route.progress(ch.history);
+  const following = !selectedChar || selectedChar === snap.activeName;
+  const cz = following ? snap.currentZone : null;
+  const zoneKey = cz && cz.pos ? `${cz.pos.act}-${cz.pos.index}` : null;
+  let current = zoneKey ? route.chapterForZone(zoneKey, prog) : -1;
+  let inZone = current >= 0;
+  if (current < 0) {
+    const lp = following && snap.lastPos ? `${snap.lastPos.act}-${snap.lastPos.index}` : null;
+    const base = lp ? route.chapterForZone(lp, prog) : prog.pointer;
+    current = route.nextAfter(base >= 0 ? base : prog.pointer, prog.entered);
+  }
+  const next = [];
+  const projected = prog.entered.slice();
+  let n = current;
+  for (let k = 0; k < 3 && n >= 0; k++) {
+    projected[n] = true; // pretend the chapters ahead get done in order
+    n = route.nextAfter(n, projected);
+    if (n >= 0) next.push(n);
+  }
+  return {
+    current,
+    inZone,
+    next,
+    entered: prog.entered,
+    skipped: prog.skipped,
+    missing: current >= 0 ? route.missingRequirements(current, prog.entered) : [],
+  };
+}
 
 // ---------- persistence ----------
 function storePath(name) {
@@ -45,9 +81,12 @@ function sendState() {
   if (!win || win.isDestroyed()) return;
   const snap = tracker ? tracker.snapshot(selectedChar) : null;
   const name = snap && snap.character ? snap.character.name : null;
+  const rv = routeView(snap);
+  if (snap && snap.character) delete snap.character.history; // large, renderer doesn't need it
   win.webContents.send('state', {
     status,
     snapshot: snap,
+    route: rv,
     progress: name ? progress[name] || { rewards: {} } : { rewards: {} },
     selectedChar,
     clickThrough,
@@ -154,6 +193,8 @@ function registerShortcuts() {
 
 // ---------- IPC ----------
 ipcMain.handle('get-campaign', () => campaignData);
+ipcMain.handle('get-route', () => route.chapters);
+ipcMain.on('request-state', () => sendState());
 ipcMain.on('set-reward', (_e, { character, rewardId, done }) => {
   if (!character) return;
   progress[character] = progress[character] || { rewards: {} };
@@ -205,11 +246,15 @@ if (!app.requestSingleInstanceLock()) {
     );
     progress = load('progress.json', {});
     createWindow();
+    if (process.env.POE2H_SCREENSHOT) {
+      win.webContents.on('console-message', (e, level, msg, line, src) => console.log('[renderer]', e.message || msg, e.lineNumber || line));
+    }
     registerShortcuts();
     startLog();
     if (process.env.POE2H_SCREENSHOT) {
       // Development aid: capture the window once and exit.
       setTimeout(async () => {
+        try { console.log('[dom]', await win.webContents.executeJavaScript("window.__err || document.getElementById('guide').innerText.slice(0,800)")); } catch (e) { console.log('[dom-err]', e.message); }
         const img = await win.webContents.capturePage();
         fs.writeFileSync(process.env.POE2H_SCREENSHOT, img.toPNG());
         app.quit();

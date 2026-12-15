@@ -34,6 +34,10 @@
         <ul id="rewards" class="rewards"></ul>
       </section>
       <div id="nextZone" class="next"></div>
+      <details id="skippedBox" class="skipped hidden" open>
+        <summary id="skippedSummary"></summary>
+        <ul id="skippedList" class="skiplist"></ul>
+      </details>
       <details id="actBox" class="actlist" open>
         <summary id="actSummary"></summary>
         <ul id="actList" class="rewards"></ul>
@@ -43,9 +47,9 @@
         <ul id="missedList" class="rewards"></ul>
       </details>
       <div class="nav">
-        <button id="btnPrev" title="Vorherige Zone (Strg+Alt+←)">◀</button>
-        <button id="btnFollow" title="Zur aktuellen Zone">● aktuell</button>
-        <button id="btnNext" title="Nächste Zone (Strg+Alt+→)">▶</button>
+        <button id="btnPrev" title="Vorheriges Kapitel (Strg+Alt+←)">◀</button>
+        <button id="btnFollow" title="Zum aktuellen Kapitel">● aktuell</button>
+        <button id="btnNext" title="Nächstes Kapitel (Strg+Alt+→)">▶</button>
       </div>
     </main>
 
@@ -60,7 +64,7 @@
       <ul class="hotkeys">
         <li><kbd>Strg+Alt+H</kbd> ein-/ausblenden</li>
         <li><kbd>Strg+Alt+L</kbd> Klicks durchlassen an/aus</li>
-        <li><kbd>Strg+Alt+→ / ←</kbd> nächste / vorherige Zone</li>
+        <li><kbd>Strg+Alt+→ / ←</kbd> nächstes / vorheriges Kapitel</li>
       </ul>
       <button id="btnResetRewards">Häkchen dieses Charakters zurücksetzen</button>
       <button id="btnCloseSettings">Fertig</button>

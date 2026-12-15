@@ -27,7 +27,7 @@ class Tracker {
 
   _char(name) {
     if (!this.characters.has(name)) {
-      this.characters.set(name, { name, className: null, level: 1, visited: new Set(), furthest: null, levelUps: 0, allocs: 0, lastDate: null, evidence: new Set(), confirmed: new Set(), parts: new Map() });
+      this.characters.set(name, { name, className: null, level: 1, visited: new Set(), furthest: null, levelUps: 0, allocs: 0, lastDate: null, evidence: new Set(), confirmed: new Set(), parts: new Map(), history: [] });
     }
     return this.characters.get(name);
   }
@@ -47,6 +47,10 @@ class Tracker {
   }
 
   _assign(char, item) {
+    if (item.town != null) {
+      if (char.history[char.history.length - 1] !== 'town') char.history.push('town');
+      return;
+    }
     if (item.rewardId) {
       const seen = char.parts.get(item.rewardId) || new Set();
       seen.add(item.part);
@@ -55,7 +59,9 @@ class Tracker {
       return;
     }
     const pos = item;
-    char.visited.add(`${pos.act}-${pos.index}`);
+    const key = `${pos.act}-${pos.index}`;
+    if (char.history[char.history.length - 1] !== key) char.history.push(key);
+    char.visited.add(key);
     if (!char.furthest || this._routeIndex(pos) > this._routeIndex(char.furthest)) {
       char.furthest = pos;
     }
@@ -98,6 +104,7 @@ class Tracker {
         char.evidence = new Set();
         char.confirmed = new Set();
         char.parts = new Map();
+        char.history = [];
       }
       char.level = ev.level;
       if (ev.date) char.lastDate = ev.date;
@@ -147,6 +154,7 @@ class Tracker {
       // An area id belongs to exactly one scene change. Re-entering an open
       // instance logs no new "Generating" line, so don't reuse a stale id.
       this.lastAreaId = null;
+      if (town != null) this.pending.push({ town });
       if (pos) {
         this.lastPos = pos;
         this.pending.push(pos);
@@ -170,7 +178,7 @@ class Tracker {
       activeName: this.activeName,
       characters: own.map((c) => ({ name: c.name, className: c.className, level: c.level })),
       character: char
-        ? { name: char.name, className: char.className, level: char.level, furthest: char.furthest, visited: [...char.visited], evidence: [...char.evidence], confirmed: [...char.confirmed] }
+        ? { name: char.name, className: char.className, level: char.level, furthest: char.furthest, visited: [...char.visited], evidence: [...char.evidence], confirmed: [...char.confirmed], history: char.history.slice() }
         : null,
       currentZone: this.currentZone,
       observedLevels: this.observedLevels,
