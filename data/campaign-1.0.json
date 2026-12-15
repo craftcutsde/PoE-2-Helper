@@ -668,7 +668,8 @@
           "areaLevel": 46,
           "waypoint": true,
           "steps": [
-            "Blind Beast töten"
+            "Blind Beast töten (optional, ⚠️ +10% Blitz)",
+            "Weiter in die Volcanic Warrens"
           ],
           "rewards": [
             {
@@ -679,7 +680,8 @@
             }
           ],
           "areaId": "G4_1_1",
-          "required": true
+          "required": true,
+          "group": "kin"
         },
         {
           "name": "Volcanic Warrens",
@@ -690,7 +692,8 @@
           ],
           "areaId": "G4_1_2",
           "areaLevel": 47,
-          "required": true
+          "required": true,
+          "group": "kin"
         },
         {
           "name": "Kedge Bay",
@@ -700,7 +703,8 @@
             "Weiter nach Journey's End"
           ],
           "areaId": "G4_2_1",
-          "required": true
+          "required": true,
+          "group": "kedge"
         },
         {
           "name": "Journey's End",
@@ -718,14 +722,16 @@
             }
           ],
           "areaId": "G4_2_2",
-          "required": true
+          "required": true,
+          "group": "kedge"
         },
         {
           "name": "Abandoned Prison",
           "areaLevel": 48,
           "waypoint": true,
           "steps": [
-            "Goddess of Justice Statue (verschlossene Kapelle)"
+            "Goddess of Justice Statue in der verschlossenen Kapelle (Flask-Bonus)",
+            "Weiter nach Solitary Confinement"
           ],
           "rewards": [
             {
@@ -735,7 +741,8 @@
             }
           ],
           "areaId": "G4_5_1",
-          "required": true
+          "required": true,
+          "group": "prison"
         },
         {
           "name": "Solitary Confinement",
@@ -744,15 +751,17 @@
             "The Prisoner töten"
           ],
           "areaId": "G4_5_2",
-          "areaLevel": 47,
-          "required": true
+          "areaLevel": 49,
+          "required": true,
+          "group": "prison"
         },
         {
           "name": "Whakapanu Island",
           "areaLevel": 46,
           "waypoint": true,
           "steps": [
-            "Great White One töten, Shark Fin zu Kaimana"
+            "Great White One töten (optional), Shark Fin zu Kaimana",
+            "Weiter in die Singing Caverns"
           ],
           "rewards": [
             {
@@ -762,7 +771,8 @@
             }
           ],
           "areaId": "G4_3_1",
-          "optional": true
+          "group": "whakapanu",
+          "required": true
         },
         {
           "name": "Singing Caverns",
@@ -773,7 +783,8 @@
           ],
           "areaId": "G4_3_2",
           "areaLevel": 47,
-          "required": true
+          "required": true,
+          "group": "whakapanu"
         },
         {
           "name": "Shrike Island",
@@ -783,7 +794,8 @@
             "Scourge of the Skies töten"
           ],
           "areaId": "G4_7",
-          "required": true
+          "required": true,
+          "group": "shrike"
         },
         {
           "name": "Eye of Hinekora",
@@ -804,7 +816,8 @@
           "requires": [
             "Volcanic Warrens",
             "Singing Caverns"
-          ]
+          ],
+          "group": "hinekora"
         },
         {
           "name": "Halls of the Dead",
@@ -842,7 +855,8 @@
           "required": true,
           "requires": [
             "Eye of Hinekora"
-          ]
+          ],
+          "group": "hinekora"
         },
         {
           "name": "Trial of the Ancestors",
@@ -871,7 +885,8 @@
           "required": true,
           "requires": [
             "Halls of the Dead"
-          ]
+          ],
+          "group": "hinekora"
         },
         {
           "name": "Arastas",
@@ -893,7 +908,8 @@
           "requiresVerified": false,
           "altAreaIds": [
             "G4_8a"
-          ]
+          ],
+          "group": "arastas"
         },
         {
           "name": "The Excavation",
@@ -902,7 +918,8 @@
           "steps": [
             "Benedictus töten"
           ],
-          "areaId": "G4_10"
+          "areaId": "G4_10",
+          "group": "arastas"
         },
         {
           "name": "Ngakanu",
@@ -911,7 +928,8 @@
           "steps": [
             "Weiter zu Heart of the Tribe"
           ],
-          "areaId": "G4_11_1a"
+          "areaId": "G4_11_1a",
+          "group": "ngakanu"
         },
         {
           "name": "Heart of the Tribe",
@@ -920,7 +938,8 @@
           "steps": [
             "Tavakai töten (Akt-Boss)"
           ],
-          "areaId": "G4_11_2"
+          "areaId": "G4_11_2",
+          "group": "ngakanu"
         }
       ],
       "townAreaId": "G4_town",

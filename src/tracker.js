@@ -148,6 +148,7 @@ class Tracker {
       // instance logs no new "Generating" line, so don't reuse a stale id.
       this.lastAreaId = null;
       if (pos) {
+        this.lastPos = pos;
         this.pending.push(pos);
         if (this.lastAreaLevel != null) this.observedLevels[`${pos.act}-${pos.index}`] = this.lastAreaLevel;
       }
@@ -173,6 +174,7 @@ class Tracker {
         : null,
       currentZone: this.currentZone,
       observedLevels: this.observedLevels,
+      lastPos: this.lastPos || null,
     };
   }
 }

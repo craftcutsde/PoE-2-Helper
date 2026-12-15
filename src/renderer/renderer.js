@@ -71,6 +71,9 @@ function nextIndex(idx) {
   const candidates = flat
     .map((g, k) => ({ g, k }))
     .filter(({ g, k }) => g.act === f.act && k !== idx && !g.zone.optional && !isVisited(g) && missingRequirements(g).length === 0);
+  // Finish the quest chain of the current island first.
+  const sameIsland = candidates.find(({ g }) => f.zone.group && g.zone.group === f.zone.group);
+  if (sameIsland) return sameIsland.k;
   if (candidates.length) return candidates[0].k;
   const lastOfAct = flat.reduce((acc, g, k) => (g.act === f.act ? k : acc), -1);
   return lastOfAct + 1 < flat.length ? lastOfAct + 1 : -1;
@@ -94,8 +97,11 @@ function autoPos() {
     if (pick) return { act: pick.g.act, index: pick.g.index };
   }
   if (ch && ch.furthest) {
-    const fi = routeIndex(ch.furthest);
+    let fi = routeIndex(ch.furthest);
     if (flat[fi] && flat[fi].actData.hub) {
+      // In a hub act continue from the zone you were in last, not the "furthest".
+      const lp = snap.lastPos;
+      if (following && lp && lp.act === ch.furthest.act) fi = routeIndex(lp);
       const n = nextIndex(fi);
       if (n >= 0) return { act: flat[n].act, index: flat[n].index };
     }
