@@ -23,8 +23,15 @@
     <div id="reminder" class="reminder hidden"><span id="reminderText"></span><button id="btnReminderOk" title="Verstanden">OK</button></div>
 
     <main id="guide">
-      <div id="actBar" class="act-bar"></div>
       <section id="zoneCard" class="card">
+        <div class="card-top">
+          <span id="actBar" class="act-bar"></span>
+          <span class="spacer"></span>
+          <button id="btnPrev" class="mini" title="Vorheriges Kapitel (Strg+Alt+←)">◀</button>
+          <button id="btnFollow" class="mini" title="Zurück zum aktuellen Kapitel">●</button>
+          <button id="btnNext" class="mini" title="Nächstes Kapitel (Strg+Alt+→)">▶</button>
+          <button id="btnCompact" class="mini" title="Kompakt: nur die aktuelle Zone">▤</button>
+        </div>
         <div class="zone-head">
           <span id="zoneName" class="zone-name"></span>
           <span id="zoneLevel" class="badge"></span>
@@ -33,26 +40,21 @@
         <div id="zoneHint" class="hint"></div>
         <ul id="steps" class="steps"></ul>
         <ul id="rewards" class="rewards"></ul>
+        <div id="nextZone" class="next"></div>
       </section>
-      <div id="nextZone" class="next"></div>
-      <details id="skippedBox" class="skipped hidden" open>
-        <summary id="skippedSummary"></summary>
-        <ul id="skippedList" class="skiplist"></ul>
-      </details>
-      <details id="actBox" class="actlist" open>
-        <summary id="actSummary"></summary>
-        <ul id="actList" class="rewards"></ul>
-      </details>
-      <details id="missedBox" class="missed">
-        <summary id="missedSummary"></summary>
-        <ul id="missedList" class="rewards"></ul>
-      </details>
-      <div id="logRewards" class="hint"></div>
-      <div class="nav">
-        <button id="btnPrev" title="Vorheriges Kapitel (Strg+Alt+←)">◀</button>
-        <button id="btnFollow" title="Zum aktuellen Kapitel">● aktuell</button>
-        <button id="btnCompact" class="icon" title="Kompakt: nur Schritte der aktuellen Zone">▤</button>
-        <button id="btnNext" title="Nächstes Kapitel (Strg+Alt+→)">▶</button>
+      <div id="extras" class="extras">
+        <details id="skippedBox" class="fold bad hidden">
+          <summary id="skippedSummary"></summary>
+          <ul id="skippedList" class="skiplist"></ul>
+        </details>
+        <details id="actBox" class="fold">
+          <summary id="actSummary"></summary>
+          <ul id="actList" class="rewards"></ul>
+        </details>
+        <details id="missedBox" class="fold">
+          <summary id="missedSummary"></summary>
+          <ul id="missedList" class="rewards"></ul>
+        </details>
       </div>
     </main>
 

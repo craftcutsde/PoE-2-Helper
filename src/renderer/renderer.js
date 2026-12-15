@@ -187,10 +187,8 @@ function render() {
   const actChapters = chapters.map((c, i) => ({ c, i })).filter(({ c }) => c.act === chap.act);
   const pos = actChapters.findIndex(({ i }) => i === ci) + 1;
   $('actBar').innerHTML = '';
-  $('actBar').append(
-    el('b', {}, `Akt ${actData.act}`),
-    document.createTextNode(` · Kapitel ${pos}/${actChapters.length} · Akt-Boss: ${actData.finalBoss}`)
-  );
+  $('actBar').append(el('b', {}, `Akt ${actData.act}`), document.createTextNode(` · ${pos}/${actChapters.length}`));
+  $('actBar').title = `Kapitel ${pos} von ${actChapters.length} · Akt-Boss: ${actData.finalBoss}`;
 
   // chapter card
   $('zoneName').textContent = zone.name + (entered[ci] ? ' ✓' : '');
@@ -232,7 +230,7 @@ function render() {
   // next chapters
   const nz = $('nextZone');
   nz.innerHTML = '';
-  const nextList = manualChapter != null ? [ci + 1, ci + 2].filter((k) => k < chapters.length) : (rv && rv.next) || [];
+  const nextList = (manualChapter != null ? [ci + 1, ci + 2].filter((k) => k < chapters.length) : (rv && rv.next) || []).slice(0, 2);
   if (nextList.length) {
     nz.appendChild(document.createTextNode('Danach: '));
     nextList.forEach((k, j) => {
@@ -258,7 +256,7 @@ function render() {
     li.addEventListener('click', () => { manualChapter = k; render(); });
     sl.appendChild(li);
   }
-  $('skippedSummary').textContent = `⚠️ ${skipped.length} Kapitel übersprungen`;
+  $('skippedSummary').textContent = `⚠ ${skipped.length} Kapitel übersprungen`;
   skippedBox.classList.toggle('hidden', skipped.length === 0);
 
   // checklist for the act of the shown chapter
@@ -280,9 +278,9 @@ function render() {
     });
   });
   $('actSummary').textContent = actOpen
-    ? `Akt ${entry.act}: noch ${actOpen} von ${actTotal} Belohnungen offen` + (actLikely ? ` (bei ${actLikely} Kampf erkannt)` : '')
-    : `Akt ${entry.act}: alle Belohnungen abgehakt ✓`;
-  $('actBox').classList.toggle('complete', actOpen === 0);
+    ? `Akt ${entry.act}: ${actOpen} von ${actTotal} Belohnungen offen` + (actLikely ? ` (${actLikely}× Kampf erkannt)` : '')
+    : `Akt ${entry.act}: alle Belohnungen erledigt ✓`;
+  $('actBox').classList.toggle('ok', actOpen === 0);
 
   // rewards from earlier acts that are not ticked
   const missed = $('missedList');
@@ -298,20 +296,17 @@ function render() {
       }
     });
   });
-  $('missedSummary').textContent = `Frühere Akte: ${count} Belohnung(en) nicht abgehakt`;
-  $('missedBox').classList.toggle('none', count === 0);
+  $('missedSummary').textContent = `Frühere Akte: ${count} Belohnung${count === 1 ? '' : 'en'} offen`;
+  $('missedBox').classList.toggle('empty', count === 0);
 
   // rewards seen in the log ("You have received ...")
   const rec = (ch && ch.received) || [];
-  const lr = $('logRewards');
-  lr.textContent = '';
-  if (rec.length) {
-    const pts = rec.filter((r) => /Passivpunkte/.test(r.text)).length * 2;
-    const loose = rec.filter((r) => !r.rewardId);
-    lr.textContent = `Laut Log erhalten: ${pts} Passivpunkte aus Quests` +
-      (loose.length ? `. Nicht zuordenbar: ${loose.map((r) => `${r.text} (${r.where || '?'})`).join(', ')}` : '');
-    lr.title = rec.map((r) => `${r.text} in ${r.where || '?'}`).join('\n');
-  }
+  const pts = rec.filter((r) => /Passivpunkte/.test(r.text)).length * 2;
+  const loose = rec.filter((r) => !r.rewardId);
+  $('actSummary').title = rec.length
+    ? `Laut Log erhalten: ${pts} Passivpunkte aus Quests\n` + rec.map((r) => `${r.text} in ${r.where || '?'}${r.rewardId ? '' : ' (nicht zuordenbar)'}`).join('\n')
+    : '';
+  if (loose.length) $('actSummary').textContent += ` · ${loose.length}× Punkte nicht zuordenbar`;
 
   // settings
   if (document.activeElement !== $('autoHide')) $('autoHide').checked = state.autoHide;

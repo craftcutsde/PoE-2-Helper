@@ -46,11 +46,6 @@ ul { margin: 6px 0 0; padding-left: 18px; }
 .rewards li.done span { color: var(--muted); text-decoration: line-through; }
 .rewards .src { color: var(--muted); font-size: 11px; }
 .rewards:empty { display: none; }
-.next { color: var(--muted); }
-.next b { color: var(--text); }
-.missed summary { cursor: pointer; color: var(--warn); }
-.missed.none summary { color: var(--ok); }
-.nav { display: flex; gap: 6px; justify-content: center; margin-top: auto; }
 #settings { margin: 8px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
 #settings h3 { margin: 0; color: var(--gold); }
 #settings label { color: var(--muted); font-size: 11px; margin-top: 4px; }
@@ -59,13 +54,8 @@ ul { margin: 6px 0 0; padding-left: 18px; }
 kbd { background: #2a241d; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; font-size: 11px; }
 input[type=checkbox] { accent-color: var(--gold); margin-top: 2px; }
 body.clickthrough #app { border-color: transparent; }
-.actlist summary { cursor: pointer; color: var(--warn); font-weight: 600; }
-.actlist.complete summary { color: var(--ok); }
-.actlist li.here span { color: var(--gold); }
-.missed.none { display: none; }
 .evidence { color: var(--warn); font-size: 11px; }
 .evidence.ok { color: var(--ok); }
-.skipped summary { cursor: pointer; color: var(--bad); font-weight: 600; }
 .skiplist { list-style: none; padding-left: 0; margin-top: 4px; }
 .skiplist li { cursor: pointer; margin: 2px 0; }
 .skiplist li:hover b { color: var(--gold); }
@@ -81,5 +71,29 @@ body.clickthrough #app { border-color: transparent; }
 .steps .t-item { color: var(--gold); }
 .steps .t-reward { color: var(--ok); font-weight: 600; }
 label.check { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
-body.compact #actBox, body.compact #missedBox, body.compact #skippedBox, body.compact #logRewards, body.compact #rewards { display: none; }
 button.on { border-color: var(--gold); color: var(--gold); }
+
+/* layout v0.10: one main card, everything else folded */
+.card-top { display: flex; align-items: center; gap: 3px; margin-bottom: 2px; }
+button.mini { padding: 0 5px; min-width: 20px; font-size: 11px; line-height: 16px; color: var(--muted); background: transparent; border-color: transparent; }
+button.mini:hover { color: var(--gold); border-color: var(--line); }
+button.mini.on { color: var(--gold); }
+.zone-head { margin-top: 2px; }
+.steps.typed { margin-top: 8px; }
+.steps.typed li { margin: 4px 0; }
+#rewards { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.next { color: var(--muted); font-size: 11px; margin-top: 8px; }
+.next b { color: var(--text); font-weight: 500; }
+.extras { display: flex; flex-direction: column; gap: 2px; }
+.fold { border-radius: 4px; }
+.fold summary { cursor: pointer; list-style: none; padding: 3px 6px; border-radius: 4px; font-size: 12px; color: var(--warn); }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::before { content: '▸ '; color: var(--muted); }
+.fold[open] summary::before { content: '▾ '; }
+.fold summary:hover { background: rgba(255,255,255,0.04); }
+.fold.ok summary { color: var(--ok); }
+.fold.bad summary { color: var(--bad); }
+.fold > ul { margin: 2px 0 6px 6px; font-size: 12px; }
+.fold li.here span { color: var(--gold); }
+.fold.empty { display: none; }
+body.compact #extras, body.compact #rewards { display: none; }
