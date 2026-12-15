@@ -176,9 +176,11 @@ function render() {
     lastZoneKey = zoneKey;
   }
 
+  const side = manualChapter == null && rv && rv.sideZone ? byKey.get(rv.sideZone) : null;
   const ci = manualChapter != null ? manualChapter : rv && rv.current >= 0 ? rv.current : 0;
-  const chap = chapters[ci];
-  const entry = entryFor(ci) || flat[0];
+  // Side zone (not on the route, e.g. Trial of Chaos): show the zone itself.
+  const chap = side ? { act: side.act, zone: side.zone.name, key: rv.sideZone, steps: side.zone.steps || [] } : chapters[ci];
+  const entry = side || entryFor(ci) || flat[0];
   const actData = entry.actData;
   const zone = entry.zone;
   const entered = (rv && rv.entered) || [];
@@ -187,11 +189,11 @@ function render() {
   const actChapters = chapters.map((c, i) => ({ c, i })).filter(({ c }) => c.act === chap.act);
   const pos = actChapters.findIndex(({ i }) => i === ci) + 1;
   $('actBar').innerHTML = '';
-  $('actBar').append(el('b', {}, `Akt ${actData.act}`), document.createTextNode(` · ${pos}/${actChapters.length}`));
+  $('actBar').append(el('b', {}, `Akt ${actData.act}`), document.createTextNode(side ? ' · Nebengebiet' : ` · ${pos}/${actChapters.length}`));
   $('actBar').title = `Kapitel ${pos} von ${actChapters.length} · Akt-Boss: ${actData.finalBoss}`;
 
   // chapter card
-  $('zoneName').textContent = zone.name + (entered[ci] ? ' ✓' : '');
+  $('zoneName').textContent = zone.name + (!side && entered[ci] ? ' ✓' : '');
   const zoneLevel = levelOf(entry);
   $('zoneLevel').textContent = `Gebiet ${zoneLevel}`;
   $('zoneLevel').title = zoneLevel !== zone.areaLevel ? 'Gebiets-Level aus deinem Log' : 'Gebiets-Level laut Guide';
@@ -211,6 +213,7 @@ function render() {
   if (manualChapter != null) hint = 'Manuelle Ansicht. "● aktuell" springt zurück.';
   else if (rv && !rv.inZone && cz && cz.town != null) hint = `Du bist in ${cz.name}. Als Nächstes:`;
   else if (rv && !rv.inZone && cz) hint = `Du bist in ${cz.name}. Als Nächstes:`;
+  else if (side) hint = 'Nebengebiet (kein eigenes Kapitel der Route).';
   if (rv && manualChapter == null && rv.missing && rv.missing.length) hint += ' (Voraussetzungen fehlen noch)';
   $('zoneHint').textContent = hint;
 

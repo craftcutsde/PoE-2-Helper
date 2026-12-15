@@ -24,14 +24,29 @@ function routeView(snap) {
   const zoneKey = cz && cz.pos ? `${cz.pos.act}-${cz.pos.index}` : null;
   let current = zoneKey ? route.chapterForZone(zoneKey, prog) : -1;
   let inZone = current >= 0;
+  // A campaign zone without its own route chapter (side areas such as the
+  // Trial of Chaos): show that zone, and the route continues afterwards.
+  let sideZone = null;
+  if (current < 0 && zoneKey) {
+    sideZone = zoneKey;
+    inZone = true;
+  }
+  let n;
   if (current < 0) {
-    const lp = following && snap.lastPos ? `${snap.lastPos.act}-${snap.lastPos.index}` : null;
-    const base = lp ? route.chapterForZone(lp, prog) : prog.pointer;
-    current = route.nextAfter(base >= 0 ? base : prog.pointer, prog.entered);
+    // Continue from the last zone that is part of the route (history).
+    let base = -1;
+    for (let h = ch.history.length - 1; h >= 0 && base < 0; h--) {
+      if (ch.history[h] !== 'town') base = route.chapterForZone(ch.history[h], prog);
+    }
+    if (base < 0) base = prog.pointer;
+    const after = route.nextAfter(base, prog.entered);
+    if (!sideZone) current = after;
+    n = sideZone ? base : current;
+  } else {
+    n = current;
   }
   const next = [];
   const projected = prog.entered.slice();
-  let n = current;
   for (let k = 0; k < 3 && n >= 0; k++) {
     projected[n] = true; // pretend the chapters ahead get done in order
     n = route.nextAfter(n, projected);
@@ -39,6 +54,7 @@ function routeView(snap) {
   }
   return {
     current,
+    sideZone,
     inZone,
     next,
     entered: prog.entered,
