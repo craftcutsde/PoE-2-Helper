@@ -59,3 +59,7 @@ ul { margin: 6px 0 0; padding-left: 18px; }
 kbd { background: #2a241d; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; font-size: 11px; }
 input[type=checkbox] { accent-color: var(--gold); margin-top: 2px; }
 body.clickthrough #app { border-color: transparent; }
+.actlist summary { cursor: pointer; color: var(--warn); font-weight: 600; }
+.actlist.complete summary { color: var(--ok); }
+.actlist li.here span { color: var(--gold); }
+.missed.none { display: none; }

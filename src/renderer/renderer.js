@@ -23,10 +23,15 @@ function rewardId(act, index, i) {
   return `${act}-${index}-${i}`;
 }
 
+// Auto rule: a reward counts as done when you have been in its zone and have
+// since moved further along the route. Zones you never entered stay open.
 function isRewardDone(id, routeIdx, furthestIdx) {
   const explicit = state && state.progress.rewards[id];
   if (explicit === true || explicit === false) return explicit;
-  return furthestIdx >= 0 && routeIdx < furthestIdx; // auto: zone already passed
+  const ch = state && state.snapshot && state.snapshot.character;
+  const f = flat[routeIdx];
+  const visited = !!(ch && f && ch.visited.includes(`${f.act}-${f.index}`));
+  return visited && furthestIdx >= 0 && routeIdx < furthestIdx;
 }
 
 // Which zone should the guide show?
@@ -151,13 +156,40 @@ function render() {
     $('nextZone').textContent = 'Kampagne abgeschlossen. Weiter in der Ziggurat Refuge (Endgame).';
   }
 
-  // rewards in zones already passed that are not ticked
+  // checklist for the act of the shown zone
+  const actList = $('actList');
+  actList.innerHTML = '';
+  let actTotal = 0;
+  let actOpen = 0;
+  const openNames = [];
+  flat.forEach((f, k) => {
+    if (f.act !== entry.act) return;
+    (f.zone.rewards || []).forEach((r, i) => {
+      const id = rewardId(f.act, f.index, i);
+      const done = isRewardDone(id, k, furthestIdx);
+      actTotal++;
+      if (!done) { actOpen++; openNames.push(r.value); }
+      const li = rewardItem(r, id, done, character, f.zone.name);
+      if (k === idx) li.classList.add('here');
+      actList.appendChild(li);
+    });
+  });
+  $('actSummary').textContent = actOpen
+    ? `Akt ${entry.act}: noch ${actOpen} von ${actTotal} offen`
+    : `Akt ${entry.act}: alles Wichtige erledigt ✓`;
+  $('actBox').classList.toggle('complete', actOpen === 0);
+  if (!manualPos && cz && cz.town != null && actOpen) {
+    $('zoneHint').textContent = `Du bist in der Stadt. In Akt ${entry.act} noch offen: ${openNames.join(', ')}`;
+  }
+
+  // rewards from earlier acts that are not ticked
   const missed = $('missedList');
   missed.innerHTML = '';
   let count = 0;
   if (furthestIdx >= 0) {
     for (let k = 0; k < furthestIdx; k++) {
       const f = flat[k];
+      if (f.act >= entry.act) break;
       (f.zone.rewards || []).forEach((r, i) => {
         const id = rewardId(f.act, f.index, i);
         if (!isRewardDone(id, k, furthestIdx)) {
@@ -167,7 +199,7 @@ function render() {
       });
     }
   }
-  $('missedSummary').textContent = count ? `${count} Belohnung(en) evtl. verpasst` : 'Keine verpassten Belohnungen';
+  $('missedSummary').textContent = `Frühere Akte: ${count} Belohnung(en) evtl. verpasst`;
   $('missedBox').classList.toggle('none', count === 0);
 
   // settings

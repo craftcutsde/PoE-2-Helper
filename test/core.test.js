@@ -13,14 +13,22 @@ const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'camp
 const campaign = new Campaign(data);
 const T = '2026/12/15 14:00:00 123456 cff945b9 [INFO Client 4242]';
 const D = '2026/12/15 14:00:00 123456 cff945b9 [DEBUG Client 4242]';
+const P = `${T} Successfully allocated passive skill id: shock3, name: Shock Effect`;
+// Own character: every level-up from `from` to `to`, each followed by an allocation.
+const own = (name, cls, from, to) => {
+  const out = [];
+  for (let l = from; l <= to; l++) out.push(`${T} : ${name} (${cls}) is now level ${l}`, P);
+  return out;
+};
 
 test('parses log lines', () => {
   assert.deepStrictEqual(parseLine(`${D} Generating level 12 area "G1_8" with seed 1`), { type: 'area', areaLevel: 12, areaId: 'G1_8' });
   assert.deepStrictEqual(parseLine(`${T} [SCENE] Set Source [Ogham Farmlands]`), { type: 'zone', name: 'Ogham Farmlands' });
   assert.strictEqual(parseLine(`${T} [SCENE] Set Source [(null)]`), null);
   assert.deepStrictEqual(parseLine(`${T} : You have entered The Grelwood.`), { type: 'zone', name: 'The Grelwood' });
-  assert.deepStrictEqual(parseLine(`${T} : Chris (Witch) is now level 13`), { type: 'level', character: 'Chris', className: 'Witch', level: 13 });
+  assert.deepStrictEqual(parseLine(`${T} : Chris (Witch) is now level 13`), { type: 'level', character: 'Chris', className: 'Witch', level: 13, date: '2026-12-15' });
   assert.strictEqual(parseLine(`${T} random chatter`), null);
+  assert.deepStrictEqual(parseLine(P), { type: 'passive' });
 });
 
 test('finds zones, ignores "The" and case', () => {
@@ -39,17 +47,21 @@ test('xp band', () => {
 test('tracker reconstructs progress per character', () => {
   const tr = new Tracker(campaign);
   const lines = [
+    ...own('Main', 'Witch', 2, 20),
     `${T} [SCENE] Set Source [The Riverbank]`,
     `${T} : Alt (Monk) is now level 2`,
+    P,
     `${T} [SCENE] Set Source [Clearfell]`,
     `${T} : Alt (Monk) is now level 3`,
+    P,
     // main character session
     `${D} Generating level 21 area "G2_3" with seed 1`,
     `${T} [SCENE] Set Source [Keth]`,
     `${T} [SCENE] Set Source [The Ardura Caravan]`,
     `${D} Generating level 28 area "G2_9" with seed 1`,
     `${T} [SCENE] Set Source [Deshar]`,
-    `${T} : Main (Witch) is now level 29`,
+    `${T} : Stranger (Ranger) is now level 40`,
+    ...own('Main', 'Witch', 21, 29),
     `${T} [SCENE] Set Source [The Ardura Caravan]`,
   ];
   for (const l of lines) tr.handle(parseLine(l));
@@ -59,6 +71,7 @@ test('tracker reconstructs progress per character', () => {
   assert.strictEqual(main.level, 29);
   assert.deepStrictEqual(main.furthest, campaign.findByAreaId('G2_8'));
   assert.strictEqual(tr.snapshot().currentZone.town, 2);
+  assert.deepStrictEqual(tr.snapshot().characters.map((c) => c.name).sort(), ['Alt', 'Main']);
   const alt = tr.snapshot('Alt').character;
   assert.deepStrictEqual(alt.furthest, { act: 1, index: 1 });
 });
@@ -90,7 +103,7 @@ test('area id wins over name; "Act N" scene names are ignored', () => {
     `${T} [SCENE] Set Source [The Ardura Caravan]`,
     `${D} Generating level 24 area "G2_6" with seed 1`,
     `${T} [SCENE] Set Source [Valley of the Titans]`,
-    `${T} : Main (Witch) is now level 25`,
+    ...own('Main', 'Witch', 2, 25),
   ];
   for (const l of lines) tr.handle(parseLine(l));
   tr.flush();
@@ -98,4 +111,23 @@ test('area id wins over name; "Act N" scene names are ignored', () => {
   assert.strictEqual(snap.currentZone.name, 'Valley of the Titans');
   assert.deepStrictEqual(snap.character.furthest, campaign.findByAreaId('G2_6'));
   assert.strictEqual(campaign.findTownByAreaId('G2_town'), 2);
+});
+
+test('other players levelling up in the same area are not own characters', () => {
+  const tr = new Tracker(campaign);
+  const lines = [
+    ...own('Main', 'Witch', 2, 10),
+    `${D} Generating level 11 area "G1_12" with seed 1`,
+    `${T} [SCENE] Set Source [Freythorn]`,
+    `${T} : PartyGuy (Warrior) is now level 30`,
+    P, // you happen to allocate a point right after their level-up
+    `${T} : PartyGuy (Warrior) is now level 31`,
+    `${T} : Main (Witch) is now level 11`, P,
+  ];
+  for (const l of lines) tr.handle(parseLine(l));
+  tr.flush();
+  const snap = tr.snapshot();
+  assert.strictEqual(snap.activeName, 'Main');
+  assert.deepStrictEqual(snap.characters.map((c) => c.name), ['Main']);
+  assert.deepStrictEqual(snap.character.furthest, campaign.findByAreaId('G1_12'));
 });

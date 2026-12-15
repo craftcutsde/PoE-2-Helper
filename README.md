@@ -17,8 +17,12 @@ Das Spiel muss im Modus **Fenster-Vollbild (Windowed Fullscreen)** laufen, sonst
 - Der Helper liest nur die Logdatei des Spiels (`logs\Client.txt`). Er greift nicht ins Spiel ein.
 - Beim Start wird das komplette Log gelesen: Charaktere, Level und die am weitesten erreichte Zone werden erkannt.
   Belohnungen in Zonen davor werden automatisch abgehakt. Häkchen kannst du jederzeit ändern; sie werden pro Charakter gespeichert.
+- Nur deine eigenen Charaktere werden angezeigt: Fremde Spieler erscheinen zwar mit Level-ups im Log, aber nur vereinzelt.
+  Gezeigt werden Charaktere, die seit dem 1.0-Release (11.12.2026) gespielt wurden.
 - Danach folgt das Overlay live deinem Zonenwechsel.
-- „Evtl. verpasst“ listet Belohnungen aus Zonen, die du schon hinter dir hast, aber nicht abgehakt sind.
+- Die **Akt-Checkliste** zeigt alle wichtigen Belohnungen des aktuellen Akts. Als erledigt gilt automatisch, was in einer Zone liegt,
+  in der du warst und die du schon hinter dir gelassen hast. In der Stadt siehst du direkt, was in diesem Akt noch offen ist.
+- „Frühere Akte: evtl. verpasst“ listet offene Belohnungen aus vorherigen Akten.
 
 Quests selbst stehen nicht im Log. Deshalb gilt: weiteste Zone = Fortschritt.
 

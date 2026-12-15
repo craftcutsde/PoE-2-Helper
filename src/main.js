@@ -59,7 +59,7 @@ function sendState() {
 async function startLog() {
   if (tail) tail.stop();
   tail = null;
-  tracker = new Tracker(campaign);
+  tracker = new Tracker(campaign, { sinceDate: campaignData.meta.releaseDate });
 
   if (!settings.logPath || !fs.existsSync(settings.logPath)) {
     settings.logPath = findLogFile();
