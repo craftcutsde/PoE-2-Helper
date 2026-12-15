@@ -146,3 +146,24 @@ test('re-entering an instance without a new area id uses the zone name', () => {
   tr.flush();
   assert.deepStrictEqual(tr.snapshot().currentZone.pos, campaign.findByAreaId('G2_3a'));
 });
+
+test('boss dialogue is evidence, observed area level is kept', () => {
+  const tr = new Tracker(campaign);
+  const lines = [
+    ...own('Main', 'Witch', 2, 3),
+    `${D} Generating level 2 area "G1_2" with seed 1`,
+    `${T} [SCENE] Set Source [Clearfell]`,
+    `${T} Beira of the Rotten Pack: Be still!`,
+    `${T} #SomePlayer: Beira of the Rotten Pack lol`,
+    `${D} Generating level 48 area "G4_5_1" with seed 1`,
+    `${T} [SCENE] Set Source [Abandoned Prison]`,
+    ...own('Main', 'Witch', 4, 4),
+  ];
+  for (const l of lines) tr.handle(parseLine(l));
+  tr.flush();
+  const snap = tr.snapshot();
+  const clearfell = campaign.findByAreaId('G1_2');
+  assert.deepStrictEqual(snap.character.evidence, [`${clearfell.act}-${clearfell.index}-0`]);
+  const prison = campaign.findByAreaId('G4_5_1');
+  assert.strictEqual(snap.observedLevels[`${prison.act}-${prison.index}`], 48);
+});

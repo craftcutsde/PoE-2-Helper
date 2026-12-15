@@ -19,6 +19,10 @@ const RE_SCENE = /\[SCENE\] Set Source \[([^\]]+)\]/;
 const RE_ENTERED = /: You have entered (.+?)\.?\s*$/;
 const RE_LEVEL = /: (.+?) \(([^)]+)\) is now level (\d+)/;
 const RE_PASSIVE = /Successfully allocated passive skill id: /;
+// NPC and boss dialogue: "[INFO Client 123] Beira of the Rotten Pack: Be still!"
+// (player chat has a channel prefix like # $ % & @, or is filtered by the
+// tracker, which only looks at known speakers).
+const RE_DIALOGUE = /\[INFO Client \d+\] ([^\[\]#$%&@:][^:]{0,60}): (.*)$/;
 
 function parseLine(line) {
   let m = line.match(RE_GENERATING);
@@ -43,6 +47,9 @@ function parseLine(line) {
   }
 
   if (RE_PASSIVE.test(line)) return { type: 'passive' };
+
+  m = line.match(RE_DIALOGUE);
+  if (m) return { type: 'dialogue', speaker: m[1], text: m[2] };
 
   return null;
 }

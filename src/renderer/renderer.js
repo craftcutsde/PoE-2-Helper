@@ -26,15 +26,22 @@ function rewardId(act, index, i) {
   return `${act}-${index}-${i}`;
 }
 
-// Auto rule: a reward counts as done when you have been in its zone and have
-// since moved further along the route. Zones you never entered stay open.
-function isRewardDone(id, routeIdx, furthestIdx) {
-  const explicit = state && state.progress.rewards[id];
-  if (explicit === true || explicit === false) return explicit;
+// A reward only counts as done when you ticked it. Nothing is assumed.
+// Boss dialogue seen in the log is shown as a hint ("Kampf erkannt").
+function isRewardDone(id) {
+  return !!(state && state.progress.rewards[id] === true);
+}
+
+function hasEvidence(id) {
   const ch = state && state.snapshot && state.snapshot.character;
-  const f = flat[routeIdx];
-  const visited = !!(ch && f && ch.visited.includes(`${f.act}-${f.index}`));
-  return visited && furthestIdx >= 0 && routeIdx < furthestIdx;
+  return !!(ch && ch.evidence && ch.evidence.includes(id));
+}
+
+// Area level as seen in your log (it can differ from guides), else the guide value.
+function levelOf(f) {
+  const obs = state && state.snapshot && state.snapshot.observedLevels;
+  const seen = obs && obs[`${f.act}-${f.index}`];
+  return seen != null ? seen : f.zone.areaLevel;
 }
 
 function isVisited(f) {
@@ -104,6 +111,7 @@ function rewardItem(r, id, done, character, showZone) {
   cb.addEventListener('change', () => window.helper.setReward(character, id, cb.checked));
   const span = el('span', {}, (r.verified === false ? '⚠️ ' : '') + r.value + ' ');
   span.appendChild(el('span', { class: 'src' }, showZone ? `(${showZone})` : `(${r.source})`));
+  if (!done && hasEvidence(id)) span.appendChild(el('span', { class: 'evidence', title: 'Der Bosskampf steht in deinem Log. Bitte prüfen und abhaken.' }, ' Kampf erkannt'));
   li.append(cb, span);
   return li;
 }
@@ -163,12 +171,14 @@ function render() {
   );
 
   $('zoneName').textContent = zone.name + (zone.optional ? ' (optional)' : '') + (isVisited(entry) ? ' ✓' : '');
-  $('zoneLevel').textContent = `Gebiet ${zone.areaLevel}`;
-  const band = ch ? xpBand(ch.level, zone.areaLevel) : null;
+  const zoneLevel = levelOf(entry);
+  $('zoneLevel').textContent = `Gebiet ${zoneLevel}`;
+  $('zoneLevel').title = zoneLevel !== zone.areaLevel ? 'Gebiets-Level aus deinem Log' : 'Gebiets-Level laut Guide';
+  const band = ch ? xpBand(ch.level, zoneLevel) : null;
   const xb = $('xpBadge');
   xb.className = 'badge';
   if (band) {
-    xb.title = `Volle XP bis ±${band.range} Level um dein Level (Zone ${zone.areaLevel}, du ${ch.level}).`;
+    xb.title = `Volle XP bis ±${band.range} Level um dein Level (Zone ${zoneLevel}, du ${ch.level}).`;
     if (band.status === 'ok') { xb.textContent = `volle XP (±${band.range})`; xb.classList.add('ok'); }
     else if (band.status === 'under') { xb.textContent = `${band.excess} Lvl unter Grenze · ~${band.pct}% XP`; xb.classList.add('bad'); }
     else { xb.textContent = `${band.excess} Lvl über Grenze · ~${band.pct}% XP`; xb.classList.add('warn'); }
@@ -203,7 +213,7 @@ function render() {
   const nxt = ni >= 0 ? flat[ni] : null;
   $('nextZone').innerHTML = '';
   if (nxt) {
-    $('nextZone').append(document.createTextNode('Als Nächstes: '), el('b', {}, nxt.zone.name), document.createTextNode(` (Gebiet ${nxt.zone.areaLevel})`));
+    $('nextZone').append(document.createTextNode('Als Nächstes: '), el('b', {}, nxt.zone.name), document.createTextNode(` (Gebiet ${levelOf(nxt)})`));
   } else {
     $('nextZone').textContent = 'Kampagne abgeschlossen. Weiter in der Ziggurat Refuge (Endgame).';
   }
@@ -213,6 +223,7 @@ function render() {
   actList.innerHTML = '';
   let actTotal = 0;
   let actOpen = 0;
+  let actLikely = 0;
   const openNames = [];
   flat.forEach((f, k) => {
     if (f.act !== entry.act) return;
@@ -220,14 +231,14 @@ function render() {
       const id = rewardId(f.act, f.index, i);
       const done = isRewardDone(id, k, furthestIdx);
       actTotal++;
-      if (!done) { actOpen++; openNames.push(r.value); }
+      if (!done) { actOpen++; openNames.push(r.value); if (hasEvidence(id)) actLikely++; }
       const li = rewardItem(r, id, done, character, f.zone.name);
       if (k === idx) li.classList.add('here');
       actList.appendChild(li);
     });
   });
   $('actSummary').textContent = actOpen
-    ? `Akt ${entry.act}: noch ${actOpen} von ${actTotal} offen`
+    ? `Akt ${entry.act}: noch ${actOpen} von ${actTotal} offen` + (actLikely ? ` (bei ${actLikely} Kampf erkannt)` : '')
     : `Akt ${entry.act}: alles Wichtige erledigt ✓`;
   $('actBox').classList.toggle('complete', actOpen === 0);
   if (!manualPos && cz && cz.town != null && cz.town < (ch && ch.furthest ? ch.furthest.act : 99)) {
@@ -256,7 +267,7 @@ function render() {
       });
     }
   }
-  $('missedSummary').textContent = `Frühere Akte: ${count} Belohnung(en) evtl. verpasst`;
+  $('missedSummary').textContent = `Frühere Akte: ${count} Belohnung(en) nicht abgehakt`;
   $('missedBox').classList.toggle('none', count === 0);
 
   // settings

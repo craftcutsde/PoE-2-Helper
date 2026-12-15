@@ -13,11 +13,19 @@ class Campaign {
     this.towns = new Map(); // normalized town name -> act number
     this.byAreaId = new Map(); // area id from Client.txt -> {act, index}
     this.townIds = new Map(); // town area id -> act number
+    this.evidence = new Map(); // speaker -> [{ rewardId, text }]
     for (const act of data.acts) {
       this.towns.set(normalize(act.town), act.act);
       if (act.townAreaId) this.townIds.set(act.townAreaId, act.act);
       act.zones.forEach((zone, index) => {
         if (zone.areaId) this.byAreaId.set(zone.areaId, { act: act.act, index });
+        for (const alt of zone.altAreaIds || []) this.byAreaId.set(alt, { act: act.act, index });
+        (zone.rewards || []).forEach((r, i) => {
+          if (!r.evidence) return;
+          const list = this.evidence.get(r.evidence.speaker) || [];
+          list.push({ rewardId: `${act.act}-${index}-${i}`, text: r.evidence.text || null });
+          this.evidence.set(r.evidence.speaker, list);
+        });
         const key = normalize(zone.name);
         if (!this.byName.has(key)) this.byName.set(key, []);
         this.byName.get(key).push({ act: act.act, index });

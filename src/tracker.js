@@ -22,11 +22,12 @@ class Tracker {
     this.lastAreaLevel = null;
     this.lastAreaId = null;
     this.currentZone = null; // { name, areaLevel, pos|null, town:act|null }
+    this.observedLevels = {}; // "act-index" -> area level last seen in the log
   }
 
   _char(name) {
     if (!this.characters.has(name)) {
-      this.characters.set(name, { name, className: null, level: 1, visited: new Set(), furthest: null, levelUps: 0, allocs: 0, lastDate: null });
+      this.characters.set(name, { name, className: null, level: 1, visited: new Set(), furthest: null, levelUps: 0, allocs: 0, lastDate: null, evidence: new Set() });
     }
     return this.characters.get(name);
   }
@@ -45,7 +46,12 @@ class Tracker {
     return -1;
   }
 
-  _assign(char, pos) {
+  _assign(char, item) {
+    if (item.rewardId) {
+      char.evidence.add(item.rewardId);
+      return;
+    }
+    const pos = item;
     char.visited.add(`${pos.act}-${pos.index}`);
     if (!char.furthest || this._routeIndex(pos) > this._routeIndex(char.furthest)) {
       char.furthest = pos;
@@ -86,6 +92,7 @@ class Tracker {
         // same name): start its progress over.
         char.visited = new Set();
         char.furthest = null;
+        char.evidence = new Set();
       }
       char.level = ev.level;
       if (ev.date) char.lastDate = ev.date;
@@ -107,6 +114,18 @@ class Tracker {
       }
       return false;
     }
+    if (ev.type === 'dialogue') {
+      // Boss/NPC lines that only appear in a reward fight count as evidence.
+      const hits = this.campaign.evidence.get(ev.speaker);
+      if (!hits) return false;
+      let changed = false;
+      for (const h of hits) {
+        if (h.text && !ev.text.includes(h.text)) continue;
+        this.pending.push({ rewardId: h.rewardId });
+        changed = true;
+      }
+      return changed;
+    }
     if (ev.type === 'zone') {
       // "Act 2" etc. is logged as a scene name next to the real town name.
       if (/^Act \d+$/.test(ev.name)) return false;
@@ -123,7 +142,10 @@ class Tracker {
       // An area id belongs to exactly one scene change. Re-entering an open
       // instance logs no new "Generating" line, so don't reuse a stale id.
       this.lastAreaId = null;
-      if (pos) this.pending.push(pos);
+      if (pos) {
+        this.pending.push(pos);
+        if (this.lastAreaLevel != null) this.observedLevels[`${pos.act}-${pos.index}`] = this.lastAreaLevel;
+      }
       return true;
     }
     return false;
@@ -142,9 +164,10 @@ class Tracker {
       activeName: this.activeName,
       characters: own.map((c) => ({ name: c.name, className: c.className, level: c.level })),
       character: char
-        ? { name: char.name, className: char.className, level: char.level, furthest: char.furthest, visited: [...char.visited] }
+        ? { name: char.name, className: char.className, level: char.level, furthest: char.furthest, visited: [...char.visited], evidence: [...char.evidence] }
         : null,
       currentZone: this.currentZone,
+      observedLevels: this.observedLevels,
     };
   }
 }

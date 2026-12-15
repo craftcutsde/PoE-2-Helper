@@ -4,7 +4,7 @@ const fs = require('fs');
 const readline = require('readline');
 const { parseLine } = require('./logparser');
 
-const RELEVANT = /Generating level|\[SCENE\]|You have entered|is now level|Successfully allocated passive/;
+const RELEVANT = /Generating level|\[SCENE\]|You have entered|is now level|Successfully allocated passive|\[INFO Client \d+\] [^\[:]{1,60}: /;
 
 // Common install locations of Path of Exile 2 on Windows.
 function candidateLogPaths() {
