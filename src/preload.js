@@ -1,0 +1,17 @@
+'use strict';
+
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('helper', {
+  getCampaign: () => ipcRenderer.invoke('get-campaign'),
+  onState: (cb) => ipcRenderer.on('state', (_e, s) => cb(s)),
+  onNav: (cb) => ipcRenderer.on('nav', (_e, d) => cb(d)),
+  setReward: (character, rewardId, done) => ipcRenderer.send('set-reward', { character, rewardId, done }),
+  resetRewards: (character) => ipcRenderer.send('reset-rewards', { character }),
+  selectChar: (name) => ipcRenderer.send('select-char', name),
+  chooseLog: () => ipcRenderer.send('choose-log'),
+  setOpacity: (v) => ipcRenderer.send('set-opacity', v),
+  toggleClickThrough: () => ipcRenderer.send('toggle-click-through'),
+  minimize: () => ipcRenderer.send('minimize'),
+  quit: () => ipcRenderer.send('quit'),
+});

@@ -1,0 +1,221 @@
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+let campaign = null;
+let state = null;
+let manualPos = null; // set by prev/next; cleared on zone change
+let lastZoneKey = null;
+
+const flat = []; // [{act, index, zone, actData}]
+function routeIndex(pos) {
+  return pos ? flat.findIndex((f) => f.act === pos.act && f.index === pos.index) : -1;
+}
+
+function xpBand(charLevel, areaLevel) {
+  if (charLevel == null || areaLevel == null) return null;
+  const range = 3 + Math.floor(charLevel / 16);
+  const diff = charLevel - areaLevel;
+  if (Math.abs(diff) <= range) return { status: 'ok', diff };
+  return { status: diff > 0 ? 'over' : 'under', diff };
+}
+
+function rewardId(act, index, i) {
+  return `${act}-${index}-${i}`;
+}
+
+function isRewardDone(id, routeIdx, furthestIdx) {
+  const explicit = state && state.progress.rewards[id];
+  if (explicit === true || explicit === false) return explicit;
+  return furthestIdx >= 0 && routeIdx < furthestIdx; // auto: zone already passed
+}
+
+// Which zone should the guide show?
+function autoPos() {
+  const snap = state && state.snapshot;
+  if (!snap) return { act: 1, index: 0 };
+  const ch = snap.character;
+  const cz = snap.currentZone;
+  const following = !state.selectedChar || state.selectedChar === snap.activeName;
+  if (following && cz && cz.pos) return cz.pos;
+  if (ch && ch.furthest) return ch.furthest;
+  return { act: 1, index: 0 };
+}
+
+function el(tag, attrs = {}, text) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function rewardItem(r, id, done, character, showZone) {
+  const li = el('li', done ? { class: 'done' } : {});
+  const cb = el('input', { type: 'checkbox' });
+  cb.checked = done;
+  cb.disabled = !character;
+  cb.addEventListener('change', () => window.helper.setReward(character, id, cb.checked));
+  const span = el('span', {}, (r.verified === false ? '⚠️ ' : '') + r.value + ' ');
+  span.appendChild(el('span', { class: 'src' }, showZone ? `(${showZone})` : `(${r.source})`));
+  li.append(cb, span);
+  return li;
+}
+
+function render() {
+  if (!campaign || !state) return;
+  const snap = state.snapshot;
+  const ch = snap && snap.character;
+  const character = ch ? ch.name : null;
+
+  // status
+  const st = $('status');
+  if (state.status.state !== 'live') {
+    st.textContent = state.status.message || 'Starte…';
+    st.classList.remove('hidden');
+  } else if (!ch) {
+    st.textContent = 'Noch kein Charakter im Log gefunden. Steig einmal im Level auf, dann erkenne ich ihn.';
+    st.classList.remove('hidden');
+  } else {
+    st.classList.add('hidden');
+  }
+
+  // characters
+  const sel = $('charSelect');
+  sel.innerHTML = '';
+  sel.appendChild(el('option', { value: '' }, snap && snap.activeName ? `Aktiv: ${snap.activeName}` : '– Charakter –'));
+  for (const c of (snap && snap.characters) || []) {
+    const o = el('option', { value: c.name }, `${c.name} (${c.level})`);
+    if (state.selectedChar === c.name) o.selected = true;
+    sel.appendChild(o);
+  }
+  $('charLevel').textContent = ch ? `Lvl ${ch.level}` : '';
+
+  // lock
+  $('btnLock').textContent = state.clickThrough ? '🔒' : '🔓';
+  document.body.classList.toggle('clickthrough', state.clickThrough);
+
+  // zone change resets manual navigation
+  const cz = snap && snap.currentZone;
+  const zoneKey = cz ? `${cz.name}|${cz.areaLevel}` : null;
+  if (zoneKey !== lastZoneKey) {
+    manualPos = null;
+    lastZoneKey = zoneKey;
+  }
+
+  const pos = manualPos || autoPos();
+  const idx = routeIndex(pos);
+  const entry = flat[idx] || flat[0];
+  const actData = entry.actData;
+  const zone = entry.zone;
+  const furthestIdx = ch ? routeIndex(ch.furthest) : -1;
+
+  $('actBar').innerHTML = '';
+  $('actBar').append(
+    el('b', {}, `Akt ${actData.act}`),
+    document.createTextNode(` · ${actData.town} · Akt-Boss: ${actData.finalBoss} · Ziel-Lvl ${actData.targetLevelAtBoss}`)
+  );
+
+  $('zoneName').textContent = zone.name + (zone.optional ? ' (optional)' : '');
+  $('zoneLevel').textContent = `Gebiet ${zone.areaLevel}`;
+  const band = ch ? xpBand(ch.level, zone.areaLevel) : null;
+  const xb = $('xpBadge');
+  xb.className = 'badge';
+  if (band) {
+    if (band.status === 'ok') { xb.textContent = 'volle XP'; xb.classList.add('ok'); }
+    else if (band.status === 'under') { xb.textContent = `${-band.diff} Lvl zu niedrig`; xb.classList.add('bad'); }
+    else { xb.textContent = `${band.diff} Lvl zu hoch`; xb.classList.add('warn'); }
+  } else xb.textContent = '';
+
+  let hint = '';
+  if (manualPos) hint = 'Manuelle Ansicht. "● aktuell" springt zurück.';
+  else if (cz && cz.town != null) hint = `Du bist in der Stadt (${cz.name}). Angezeigt: deine weiteste Zone.`;
+  else if (cz && !cz.pos) hint = `Aktuelle Zone „${cz.name}“ ist nicht in der Route. Angezeigt: deine weiteste Zone.`;
+  else if (!waypointSafe(zone)) hint = 'Kein Wegpunkt in dieser Zone.';
+  $('zoneHint').textContent = hint;
+
+  const steps = $('steps');
+  steps.innerHTML = '';
+  for (const s of zone.steps) steps.appendChild(el('li', {}, s));
+
+  const rewards = $('rewards');
+  rewards.innerHTML = '';
+  (zone.rewards || []).forEach((r, i) => {
+    const id = rewardId(entry.act, entry.index, i);
+    rewards.appendChild(rewardItem(r, id, isRewardDone(id, idx, furthestIdx), character));
+  });
+
+  const nxt = flat[idx + 1];
+  $('nextZone').innerHTML = '';
+  if (nxt) {
+    $('nextZone').append(document.createTextNode('Als Nächstes: '), el('b', {}, nxt.zone.name), document.createTextNode(` (Gebiet ${nxt.zone.areaLevel})`));
+  } else {
+    $('nextZone').textContent = 'Kampagne abgeschlossen. Weiter in der Ziggurat Refuge (Endgame).';
+  }
+
+  // rewards in zones already passed that are not ticked
+  const missed = $('missedList');
+  missed.innerHTML = '';
+  let count = 0;
+  if (furthestIdx >= 0) {
+    for (let k = 0; k < furthestIdx; k++) {
+      const f = flat[k];
+      (f.zone.rewards || []).forEach((r, i) => {
+        const id = rewardId(f.act, f.index, i);
+        if (!isRewardDone(id, k, furthestIdx)) {
+          missed.appendChild(rewardItem(r, id, false, character, `Akt ${f.act}, ${f.zone.name}`));
+          count++;
+        }
+      });
+    }
+  }
+  $('missedSummary').textContent = count ? `${count} Belohnung(en) evtl. verpasst` : 'Keine verpassten Belohnungen';
+  $('missedBox').classList.toggle('none', count === 0);
+
+  // settings
+  $('logPath').textContent = state.logPath || 'nicht gefunden';
+  if (document.activeElement !== $('opacity')) $('opacity').value = state.opacity;
+}
+
+function waypointSafe(zone) {
+  return zone.waypoint !== false;
+}
+
+function nav(delta) {
+  const cur = manualPos || autoPos();
+  const i = routeIndex(cur) + delta;
+  if (i >= 0 && i < flat.length) {
+    manualPos = { act: flat[i].act, index: flat[i].index };
+    render();
+  }
+}
+
+async function init() {
+  campaign = await window.helper.getCampaign();
+  for (const a of campaign.acts) a.zones.forEach((zone, index) => flat.push({ act: a.act, index, zone, actData: a }));
+
+  window.helper.onState((s) => {
+    state = s;
+    render();
+  });
+  window.helper.onNav(nav);
+
+  $('charSelect').addEventListener('change', (e) => {
+    manualPos = null;
+    window.helper.selectChar(e.target.value);
+  });
+  $('btnPrev').addEventListener('click', () => nav(-1));
+  $('btnNext').addEventListener('click', () => nav(1));
+  $('btnFollow').addEventListener('click', () => { manualPos = null; render(); });
+  $('btnLock').addEventListener('click', () => window.helper.toggleClickThrough());
+  $('btnMin').addEventListener('click', () => window.helper.minimize());
+  $('btnClose').addEventListener('click', () => window.helper.quit());
+  $('btnSettings').addEventListener('click', () => { $('settings').classList.remove('hidden'); $('guide').classList.add('hidden'); });
+  $('btnCloseSettings').addEventListener('click', () => { $('settings').classList.add('hidden'); $('guide').classList.remove('hidden'); });
+  $('btnChooseLog').addEventListener('click', () => window.helper.chooseLog());
+  $('opacity').addEventListener('input', (e) => window.helper.setOpacity(e.target.value));
+  $('btnResetRewards').addEventListener('click', () => {
+    const ch = state && state.snapshot && state.snapshot.character;
+    if (ch) window.helper.resetRewards(ch.name);
+  });
+}
+
+init();

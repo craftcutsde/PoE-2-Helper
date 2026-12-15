@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <title>PoE2 Helper</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="titlebar">
+      <span class="logo">PoE2 Helper</span>
+      <select id="charSelect" title="Charakter"></select>
+      <span id="charLevel" class="badge"></span>
+      <span class="spacer"></span>
+      <button id="btnLock" class="icon" title="Klicks durchlassen (Strg+Alt+L)">🔓</button>
+      <button id="btnSettings" class="icon" title="Einstellungen">⚙</button>
+      <button id="btnMin" class="icon" title="Ausblenden (Strg+Alt+H)">–</button>
+      <button id="btnClose" class="icon" title="Beenden">×</button>
+    </header>
+
+    <div id="status" class="status hidden"></div>
+
+    <main id="guide">
+      <div id="actBar" class="act-bar"></div>
+      <section id="zoneCard" class="card">
+        <div class="zone-head">
+          <span id="zoneName" class="zone-name"></span>
+          <span id="zoneLevel" class="badge"></span>
+          <span id="xpBadge" class="badge"></span>
+        </div>
+        <div id="zoneHint" class="hint"></div>
+        <ul id="steps" class="steps"></ul>
+        <ul id="rewards" class="rewards"></ul>
+      </section>
+      <div id="nextZone" class="next"></div>
+      <details id="missedBox" class="missed">
+        <summary id="missedSummary"></summary>
+        <ul id="missedList" class="rewards"></ul>
+      </details>
+      <div class="nav">
+        <button id="btnPrev" title="Vorherige Zone (Strg+Alt+←)">◀</button>
+        <button id="btnFollow" title="Zur aktuellen Zone">● aktuell</button>
+        <button id="btnNext" title="Nächste Zone (Strg+Alt+→)">▶</button>
+      </div>
+    </main>
+
+    <section id="settings" class="card hidden">
+      <h3>Einstellungen</h3>
+      <label>Client.txt</label>
+      <div class="row"><span id="logPath" class="path"></span></div>
+      <button id="btnChooseLog">Datei auswählen…</button>
+      <label for="opacity">Deckkraft</label>
+      <input id="opacity" type="range" min="0.3" max="1" step="0.05">
+      <label>Hotkeys</label>
+      <ul class="hotkeys">
+        <li><kbd>Strg+Alt+H</kbd> ein-/ausblenden</li>
+        <li><kbd>Strg+Alt+L</kbd> Klicks durchlassen an/aus</li>
+        <li><kbd>Strg+Alt+→ / ←</kbd> nächste / vorherige Zone</li>
+      </ul>
+      <button id="btnResetRewards">Häkchen dieses Charakters zurücksetzen</button>
+      <button id="btnCloseSettings">Fertig</button>
+    </section>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>
