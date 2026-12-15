@@ -228,3 +228,23 @@ test('"You have received" passive points are matched to the quest', () => {
   assert.strictEqual(c.received.length, 3);
   assert.strictEqual(c.received[2].rewardId, null);
 });
+
+test('ascendancy trials: completion dialogue and allocated ascendancy nodes', () => {
+  const tr = new Tracker(campaign);
+  const lines = [
+    ...own('Main', 'Ranger', 2, 30),
+    `${T} Balbala, the Advisor: I knew you would succeed!`,
+    `${T} The Trialmaster: Are you ready, Challenger?`,
+    `${T} Successfully allocated passive skill id: AscendancyRanger1Small2, name: Projectile Speed`,
+  ];
+  for (const l of lines) tr.handle(parseLine(l));
+  tr.flush();
+  const c = tr.snapshot().character;
+  const sek = `2-${data.acts[1].zones.findIndex((z) => z.name === 'Trial of the Sekhemas')}-0`;
+  const chaos = `3-${data.acts[2].zones.findIndex((z) => z.name === 'The Trial of Chaos')}-0`;
+  assert.ok(c.confirmed.includes(sek));
+  assert.ok(!c.confirmed.includes(chaos));
+  for (const l of [`${T} The Trialmaster: May the strong grow even stronger.`]) tr.handle(parseLine(l));
+  tr.flush();
+  assert.ok(tr.snapshot().character.confirmed.includes(chaos));
+});

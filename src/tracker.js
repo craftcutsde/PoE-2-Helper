@@ -29,7 +29,7 @@ class Tracker {
 
   _char(name) {
     if (!this.characters.has(name)) {
-      this.characters.set(name, { name, className: null, level: 1, visited: new Set(), furthest: null, levelUps: 0, allocs: 0, lastDate: null, evidence: new Set(), confirmed: new Set(), parts: new Map(), history: [], received: [] });
+      this.characters.set(name, { name, className: null, level: 1, visited: new Set(), furthest: null, levelUps: 0, allocs: 0, lastDate: null, evidence: new Set(), confirmed: new Set(), parts: new Map(), history: [], received: [], ascNodes: new Set() });
     }
     return this.characters.get(name);
   }
@@ -131,6 +131,7 @@ class Tracker {
         char.parts = new Map();
         char.history = [];
         char.received = [];
+        char.ascNodes = new Set();
       }
       char.level = ev.level;
       if (ev.date) char.lastDate = ev.date;
@@ -140,6 +141,17 @@ class Tracker {
         return true;
       }
       return false;
+    }
+    if (ev.type === 'passive' && ev.ascendancy) {
+      // Every trial gives 2 ascendancy points: n distinct allocated nodes
+      // confirm the first floor(n/2) trials of the campaign.
+      if (!this.activeName) return false;
+      this._flushTo(this.activeName);
+      const char = this._char(this.activeName);
+      char.ascNodes.add(ev.ascendancy);
+      const trials = this.campaign.rewards.filter((w) => w.type === 'ascendancy');
+      trials.slice(0, Math.floor(char.ascNodes.size / 2)).forEach((w) => char.confirmed.add(w.id));
+      return true;
     }
     if (ev.type === 'passive') {
       if (!this.lastLevelName) return false;

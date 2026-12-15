@@ -328,7 +328,16 @@
             {
               "type": "ascendancy",
               "value": "Aszendenz + 2 Aszendenzpunkte",
-              "source": "Trial of the Sekhemas"
+              "source": "Trial of the Sekhemas",
+              "evidence": {
+                "kind": "dialog",
+                "all": [
+                  {
+                    "speaker": "Balbala, the Advisor",
+                    "text": "I knew you would succeed"
+                  }
+                ]
+              }
             }
           ],
           "areaId": "G2_13"
@@ -559,7 +568,16 @@
             {
               "type": "ascendancy",
               "value": "+2 Aszendenzpunkte",
-              "source": "Trial of Chaos"
+              "source": "Trial of Chaos",
+              "evidence": {
+                "kind": "dialog",
+                "all": [
+                  {
+                    "speaker": "The Trialmaster",
+                    "text": "May the strong grow even stronger"
+                  }
+                ]
+              }
             }
           ]
         },

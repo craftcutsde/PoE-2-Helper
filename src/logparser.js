@@ -53,7 +53,11 @@ function parseLine(line) {
     return ev;
   }
 
-  if (RE_PASSIVE.test(line)) return { type: 'passive' };
+  if (RE_PASSIVE.test(line)) {
+    // Ascendancy nodes are only allocated after a trial, not after a level-up.
+    const asc = line.match(/skill id: (Ascendancy[^,\s]*)/);
+    return asc ? { type: 'passive', ascendancy: asc[1] } : { type: 'passive' };
+  }
 
   m = line.match(RE_REWARD_POINTS);
   if (m) return { type: 'reward', kind: 'passive', amount: Number(m[1]), text: `+${m[1]} Passivpunkte` };
